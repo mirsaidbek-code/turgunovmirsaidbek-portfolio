@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  ArrowUp,
   ArrowUpRight,
   Code2,
   Download,
@@ -35,6 +36,10 @@ export function PortfolioShell({
 }) {
   const [theme, setTheme] = useState<ThemeMode>('dark');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [activeSection, setActiveSection] = useState<SectionKey>('hero');
+  const spotlightRef = useRef<HTMLDivElement>(null);
 
   const tr = (key: string, fallback = '') =>
     resolveLocalizedText(data.translations[key], locale) || fallback;
@@ -57,7 +62,92 @@ export function PortfolioShell({
     } catch {
       // ignore storage errors
     }
+
+    // Scroll progress & Back-to-Top
+    const handleScroll = () => {
+      const y = window.scrollY;
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(total > 0 ? Math.min(1, Math.max(0, y / total)) : 0);
+      setShowBackToTop(y > 360);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
+    // IntersectionObserver for scroll reveal cards & animated title underlines
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let revealIO: IntersectionObserver | null = null;
+    let sectionIO: IntersectionObserver | null = null;
+
+    if (!prefersReduced && 'IntersectionObserver' in window) {
+      revealIO = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealIO?.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -4% 0px' },
+      );
+
+      document.querySelectorAll('.reveal-card').forEach((el) => {
+        if (el.getBoundingClientRect().top > window.innerHeight * 0.92) {
+          el.classList.add('reveal-pending');
+          revealIO?.observe(el);
+        } else {
+          el.classList.add('is-visible');
+        }
+      });
+
+      document.querySelectorAll('.section-title-accent').forEach((el) => {
+        revealIO?.observe(el);
+      });
+
+      sectionIO = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.target.id) {
+              setActiveSection(entry.target.id as SectionKey);
+            }
+          });
+        },
+        { rootMargin: '-35% 0px -50% 0px' },
+      );
+
+      ['hero', 'technologies', 'experience', 'projects', 'services', 'contact'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) sectionIO?.observe(el);
+      });
+    } else {
+      document.querySelectorAll('.section-title-accent, .reveal-card').forEach((el) => {
+        el.classList.add('is-visible');
+      });
+    }
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      revealIO?.disconnect();
+      sectionIO?.disconnect();
+    };
   }, []);
+
+  function handleHeroPointerMove(e: React.PointerEvent<HTMLElement>) {
+    if (e.pointerType !== 'mouse' || !spotlightRef.current) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    spotlightRef.current.style.transform = `translate3d(${x - 200}px, ${y - 200}px, 0)`;
+    spotlightRef.current.style.opacity = '1';
+  }
+
+  function handleHeroPointerLeave() {
+    if (spotlightRef.current) {
+      spotlightRef.current.style.opacity = '0';
+    }
+  }
 
   function toggleTheme() {
     const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
@@ -103,17 +193,39 @@ export function PortfolioShell({
           <section
             id="hero"
             key="hero"
-            className="py-16 md:py-24 border-b"
+            onPointerMove={handleHeroPointerMove}
+            onPointerLeave={handleHeroPointerLeave}
+            className="relative overflow-hidden py-16 md:py-24 border-b"
             style={{
               backgroundColor: 'var(--site-bg-secondary)',
               borderColor: 'var(--site-border-default)',
             }}
           >
-            <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            {/* Ambient animated background orbs */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              <div
+                className="animate-orb absolute -top-28 -left-24 w-96 h-96 rounded-full blur-3xl"
+                style={{ backgroundColor: 'var(--site-accent-primary)', opacity: 0.16 }}
+              />
+              <div
+                className="animate-orb-delayed absolute -bottom-24 right-0 w-96 h-96 rounded-full blur-3xl"
+                style={{ backgroundColor: 'var(--site-accent-secondary)', opacity: 0.14 }}
+              />
+              <div
+                ref={spotlightRef}
+                className="absolute top-0 left-0 w-[400px] h-[400px] rounded-full blur-3xl opacity-0 transition-opacity duration-300"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(79,124,255,0.22) 0%, rgba(56,189,248,0.08) 45%, transparent 70%)',
+                }}
+              />
+            </div>
+
+            <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-7 flex flex-col items-start gap-5">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="hero-stagger-1 flex flex-wrap items-center gap-3">
                   <span
-                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border"
+                    className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border backdrop-blur-md"
                     style={{
                       backgroundColor: 'var(--site-bg-card)',
                       borderColor: 'var(--site-border-default)',
@@ -125,7 +237,7 @@ export function PortfolioShell({
                   </span>
 
                   <span
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border backdrop-blur-md"
                     style={{
                       backgroundColor: 'var(--site-bg-primary)',
                       borderColor: 'var(--site-border-default)',
@@ -133,7 +245,7 @@ export function PortfolioShell({
                     }}
                   >
                     <span
-                      className="w-2 h-2 rounded-full"
+                      className={`w-2 h-2 rounded-full ${data.profile.isAvailable ? 'status-dot-pulse' : ''}`}
                       style={{
                         backgroundColor: data.profile.isAvailable ? '#10B981' : '#F59E0B',
                       }}
@@ -149,25 +261,26 @@ export function PortfolioShell({
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <p className="text-base md:text-lg font-semibold" style={{ color: 'var(--site-accent-primary)' }}>
+                <div className="hero-stagger-2 flex flex-col gap-2">
+                  <p className="text-base md:text-lg font-semibold" style={{ color: 'var(--site-accent-secondary)' }}>
                     {resolveLocalizedText(data.profile.heroIntro, locale)}
                   </p>
-                  <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight" style={{ color: 'var(--site-text-primary)' }}>
+                  <h1 className="hero-heading-shimmer text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
                     {resolveLocalizedText(data.profile.heroHeading, locale)}
                   </h1>
                 </div>
 
-                <p className="text-base md:text-lg max-w-2xl leading-relaxed" style={{ color: 'var(--site-text-secondary)' }}>
+                <p className="hero-stagger-3 text-base md:text-lg max-w-2xl leading-relaxed" style={{ color: 'var(--site-text-secondary)' }}>
                   {resolveLocalizedText(data.profile.heroDescription, locale)}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="hero-stagger-4 flex flex-wrap items-center gap-3 pt-2">
                   <a
                     href="#projects"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-transform hover:-translate-y-0.5"
+                    className="btn-shine inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm shadow-lg transition-transform duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                     style={{
-                      backgroundColor: 'var(--site-accent-primary)',
+                      background:
+                        'linear-gradient(135deg, var(--site-accent-primary), var(--site-accent-secondary))',
                       color: 'var(--site-on-accent)',
                     }}
                   >
@@ -175,7 +288,7 @@ export function PortfolioShell({
                   </a>
                   <a
                     href="#contact"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm border transition-transform hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm border transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                     style={{
                       backgroundColor: 'var(--site-bg-card)',
                       borderColor: 'var(--site-border-default)',
@@ -190,7 +303,7 @@ export function PortfolioShell({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackClick('CV_DOWNLOAD')}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-lg font-semibold text-sm border transition-transform hover:-translate-y-0.5"
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm border transition-all duration-200 hover:-translate-y-0.5"
                       style={{
                         borderColor: 'var(--site-accent-primary)',
                         color: 'var(--site-accent-primary)',
@@ -204,39 +317,50 @@ export function PortfolioShell({
               </div>
 
               <div className="lg:col-span-5 flex justify-center lg:justify-end">
-                <div
-                  className="w-full max-w-sm aspect-[3/4] rounded-2xl overflow-hidden border shadow-2xl flex items-center justify-center"
-                  style={{
-                    backgroundColor: 'var(--site-bg-card)',
-                    borderColor: 'var(--site-border-default)',
-                  }}
-                >
-                  {data.profile.portraitUrl ? (
-                    <img
-                      src={data.profile.portraitUrl}
-                      alt={data.profile.fullName}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="p-8 text-center flex flex-col items-center gap-4">
-                      <div
-                        className="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-extrabold"
-                        style={{
-                          backgroundColor: 'var(--site-accent-primary)',
-                          color: 'var(--site-on-accent)',
-                        }}
-                      >
-                        {data.profile.fullName
-                          .split(' ')
-                          .map((w) => w[0])
-                          .slice(0, 2)
-                          .join('')}
+                <div className="hero-portrait-float relative w-full max-w-sm">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-3 rounded-3xl blur-2xl opacity-35"
+                    style={{
+                      background:
+                        'linear-gradient(135deg, var(--site-accent-primary), var(--site-accent-secondary))',
+                    }}
+                  />
+                  <div
+                    className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden border shadow-2xl flex items-center justify-center"
+                    style={{
+                      backgroundColor: 'var(--site-bg-card)',
+                      borderColor: 'var(--site-border-default)',
+                    }}
+                  >
+                    {data.profile.portraitUrl ? (
+                      <img
+                        src={data.profile.portraitUrl}
+                        alt={data.profile.fullName}
+                        className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="p-8 text-center flex flex-col items-center gap-4">
+                        <div
+                          className="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-extrabold shadow-xl"
+                          style={{
+                            background:
+                              'linear-gradient(135deg, var(--site-accent-primary), var(--site-accent-secondary))',
+                            color: 'var(--site-on-accent)',
+                          }}
+                        >
+                          {data.profile.fullName
+                            .split(' ')
+                            .map((w) => w[0])
+                            .slice(0, 2)
+                            .join('')}
+                        </div>
+                        <p className="font-bold text-lg" style={{ color: 'var(--site-text-primary)' }}>
+                          {data.profile.fullName}
+                        </p>
                       </div>
-                      <p className="font-bold text-lg" style={{ color: 'var(--site-text-primary)' }}>
-                        {data.profile.fullName}
-                      </p>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -248,10 +372,10 @@ export function PortfolioShell({
           <section id="technologies" key="technologies" className="py-16 md:py-24 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 md:px-6 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-primary)' }}>
+                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-secondary)' }}>
                   {tr('tech.eyebrow', 'TEXNOLOGIK STEK')}
                 </span>
-                <h2 className="text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
+                <h2 className="section-title-accent text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
                   {tr('tech.title', 'Texnologiyalar')}
                 </h2>
               </div>
@@ -268,13 +392,13 @@ export function PortfolioShell({
             {data.profile.vibeBadgeTitle && (
               <div className="max-w-7xl mx-auto px-4 md:px-6 mt-8 flex justify-center">
                 <div
-                  className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full border text-sm"
+                  className="reveal-card inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full border text-sm"
                   style={{
                     backgroundColor: 'var(--site-bg-card)',
                     borderColor: 'var(--site-border-default)',
                   }}
                 >
-                  <Sparkles className="w-4 h-4" style={{ color: 'var(--site-accent-primary)' }} />
+                  <Sparkles className="w-4 h-4" style={{ color: 'var(--site-accent-secondary)' }} />
                   <span className="font-semibold" style={{ color: 'var(--site-text-primary)' }}>
                     {data.profile.vibeBadgeTitle}
                   </span>
@@ -300,23 +424,26 @@ export function PortfolioShell({
           >
             <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-10">
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-primary)' }}>
+                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-secondary)' }}>
                   {tr('experience.eyebrow', 'KARYERA')}
                 </span>
-                <h2 className="text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
+                <h2 className="section-title-accent text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
                   {tr('experience.title', 'Ish joyim')}
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {data.experiences.map((exp) => (
+                {data.experiences.map((exp, idx) => (
                   <article
                     key={exp.id}
-                    className="p-6 rounded-2xl border flex flex-col gap-4"
-                    style={{
-                      backgroundColor: 'var(--site-bg-card)',
-                      borderColor: 'var(--site-border-default)',
-                    }}
+                    className="reveal-card p-6 rounded-2xl border flex flex-col gap-4 hover:-translate-y-1"
+                    style={
+                      {
+                        backgroundColor: 'var(--site-bg-card)',
+                        borderColor: 'var(--site-border-default)',
+                        '--reveal-delay': `${(idx % 3) * 90}ms`,
+                      } as React.CSSProperties
+                    }
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3">
@@ -332,7 +459,7 @@ export function PortfolioShell({
                           <h3 className="text-lg font-bold" style={{ color: 'var(--site-text-primary)' }}>
                             {resolveLocalizedText(exp.role, locale)}
                           </h3>
-                          <p className="text-sm font-medium" style={{ color: 'var(--site-accent-primary)' }}>
+                          <p className="text-sm font-medium" style={{ color: 'var(--site-accent-secondary)' }}>
                             {exp.company}
                           </p>
                         </div>
@@ -383,10 +510,10 @@ export function PortfolioShell({
             <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-10">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-primary)' }}>
+                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-secondary)' }}>
                     {tr('projects.eyebrow', 'PORTFOLIO')}
                   </span>
-                  <h2 className="text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
+                  <h2 className="section-title-accent text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
                     {tr('projects.title', 'Loyihalarim')}
                   </h2>
                 </div>
@@ -401,14 +528,17 @@ export function PortfolioShell({
                 </p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {data.projects.map((project) => (
+                  {data.projects.map((project, idx) => (
                     <article
                       key={project.id}
-                      className="rounded-2xl overflow-hidden border flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1"
-                      style={{
-                        backgroundColor: 'var(--site-bg-card)',
-                        borderColor: 'var(--site-border-default)',
-                      }}
+                      className="reveal-card group rounded-2xl overflow-hidden border flex flex-col justify-between hover:-translate-y-1.5"
+                      style={
+                        {
+                          backgroundColor: 'var(--site-bg-card)',
+                          borderColor: 'var(--site-border-default)',
+                          '--reveal-delay': `${(idx % 3) * 100}ms`,
+                        } as React.CSSProperties
+                      }
                     >
                       <div>
                         <div className="aspect-video w-full overflow-hidden">
@@ -416,16 +546,16 @@ export function PortfolioShell({
                             <img
                               src={project.imageUrl}
                               alt={resolveLocalizedText(project.title, locale)}
-                              className="w-full h-full object-cover"
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                               loading="lazy"
                             />
                           ) : (
                             <div
-                              className="w-full h-full flex items-center justify-center p-4 text-center font-bold text-lg text-white"
+                              className="w-full h-full flex items-center justify-center p-4 text-center font-bold text-lg text-white transition-transform duration-500 group-hover:scale-105"
                               style={{
                                 background:
                                   project.gradient ||
-                                  'linear-gradient(135deg, #091747 0%, #2563EB 100%)',
+                                  'linear-gradient(135deg, #0B1226 0%, #2563EB 100%)',
                               }}
                             >
                               {resolveLocalizedText(project.title, locale)}
@@ -467,9 +597,10 @@ export function PortfolioShell({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => trackClick('PROJECT_CLICK', project.id)}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium"
+                            className="btn-shine inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-transform hover:-translate-y-0.5"
                             style={{
-                              backgroundColor: 'var(--site-accent-primary)',
+                              background:
+                                'linear-gradient(135deg, var(--site-accent-primary), var(--site-accent-secondary))',
                               color: 'var(--site-on-accent)',
                             }}
                           >
@@ -483,7 +614,7 @@ export function PortfolioShell({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => trackClick('PROJECT_CLICK', project.id)}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border transition-transform hover:-translate-y-0.5"
                             style={{
                               borderColor: 'var(--site-border-default)',
                               color: 'var(--site-text-primary)',
@@ -515,31 +646,34 @@ export function PortfolioShell({
           >
             <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-10">
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-primary)' }}>
+                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-secondary)' }}>
                   {tr('services.eyebrow', 'XIZMATLAR')}
                 </span>
-                <h2 className="text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
+                <h2 className="section-title-accent text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
                   {tr('services.title', 'Xizmatlarim')}
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {data.services.map((service) => (
+                {data.services.map((service, idx) => (
                   <article
                     key={service.id}
-                    className="p-6 rounded-2xl border flex flex-col gap-4 transition-transform duration-200 hover:-translate-y-1"
-                    style={{
-                      backgroundColor: 'var(--site-bg-card)',
-                      borderColor: 'var(--site-border-default)',
-                    }}
+                    className="reveal-card group p-6 rounded-2xl border flex flex-col gap-4 hover:-translate-y-1.5"
+                    style={
+                      {
+                        backgroundColor: 'var(--site-bg-card)',
+                        borderColor: 'var(--site-border-default)',
+                        '--reveal-delay': `${(idx % 3) * 100}ms`,
+                      } as React.CSSProperties
+                    }
                   >
                     <div className="flex items-center justify-between">
                       <div
-                        className="w-12 h-12 rounded-xl flex items-center justify-center border"
+                        className="w-12 h-12 rounded-xl flex items-center justify-center border transition-transform duration-300 group-hover:scale-110"
                         style={{
                           backgroundColor: 'var(--site-bg-primary)',
                           borderColor: 'var(--site-border-default)',
-                          color: 'var(--site-accent-primary)',
+                          color: 'var(--site-accent-secondary)',
                         }}
                       >
                         <IconRenderer name={service.icon} className="w-6 h-6" />
@@ -568,10 +702,10 @@ export function PortfolioShell({
           <section id="contact" key="contact" className="py-16 md:py-24">
             <div className="max-w-7xl mx-auto px-4 md:px-6 flex flex-col gap-10">
               <div className="flex flex-col gap-2 max-w-2xl">
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-primary)' }}>
+                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--site-accent-secondary)' }}>
                   {tr('contact.eyebrow', 'ALOQA')}
                 </span>
-                <h2 className="text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
+                <h2 className="section-title-accent text-3xl md:text-4xl font-bold" style={{ color: 'var(--site-text-primary)' }}>
                   {tr('contact.title', 'Keling, birgalikda ishlaymiz')}
                 </h2>
                 <p className="text-sm md:text-base" style={{ color: 'var(--site-text-secondary)' }}>
@@ -579,41 +713,46 @@ export function PortfolioShell({
                 </p>
               </div>
 
-              <ContactForm
-                labels={{
-                  eyebrow: tr('contact.formEyebrow', 'TEZKOR XABAR'),
-                  title: tr('contact.formTitle', 'Xabar qoldiring'),
-                  desc: tr('contact.formDesc', ''),
-                  nameLabel: tr('contact.nameLabel', 'Ismingiz'),
-                  contactLabel: tr('contact.contactInputLabel', 'Telegram / Telefon / Email'),
-                  subjectLabel: tr('contact.subjectLabel', 'Mavzu'),
-                  messageLabel: tr('contact.messageLabel', 'Xabar matni'),
-                  sendBtn: tr('contact.sendBtn', 'Yuborish'),
-                  sentOk: tr('contact.sentOk', 'Yuborildi!'),
-                }}
-              />
+              <div className="reveal-card rounded-2xl">
+                <ContactForm
+                  labels={{
+                    eyebrow: tr('contact.formEyebrow', 'TEZKOR XABAR'),
+                    title: tr('contact.formTitle', 'Xabar qoldiring'),
+                    desc: tr('contact.formDesc', ''),
+                    nameLabel: tr('contact.nameLabel', 'Ismingiz'),
+                    contactLabel: tr('contact.contactInputLabel', 'Telegram / Telefon / Email'),
+                    subjectLabel: tr('contact.subjectLabel', 'Mavzu'),
+                    messageLabel: tr('contact.messageLabel', 'Xabar matni'),
+                    sendBtn: tr('contact.sendBtn', 'Yuborish'),
+                    sentOk: tr('contact.sentOk', 'Yuborildi!'),
+                  }}
+                />
+              </div>
 
               {contactCards.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {contactCards.map((c) => (
+                  {contactCards.map((c, idx) => (
                     <a
                       key={c.id}
                       href={c.url}
                       target={c.url.startsWith('http') ? '_blank' : undefined}
                       rel={c.url.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="group flex items-center justify-between gap-4 p-5 rounded-xl border transition-transform duration-200 hover:-translate-y-0.5"
-                      style={{
-                        backgroundColor: 'var(--site-bg-card)',
-                        borderColor: 'var(--site-border-default)',
-                      }}
+                      className="reveal-card group flex items-center justify-between gap-4 p-5 rounded-xl border hover:-translate-y-1"
+                      style={
+                        {
+                          backgroundColor: 'var(--site-bg-card)',
+                          borderColor: 'var(--site-border-default)',
+                          '--reveal-delay': `${(idx % 3) * 80}ms`,
+                        } as React.CSSProperties
+                      }
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border"
+                          className="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-110"
                           style={{
                             backgroundColor: 'var(--site-bg-primary)',
                             borderColor: 'var(--site-border-default)',
-                            color: 'var(--site-accent-primary)',
+                            color: 'var(--site-accent-secondary)',
                           }}
                         >
                           <IconRenderer name={c.icon} className="w-5 h-5" />
@@ -627,7 +766,10 @@ export function PortfolioShell({
                           </p>
                         </div>
                       </div>
-                      <ArrowUpRight className="w-4 h-4 shrink-0" style={{ color: 'var(--site-text-muted)' }} />
+                      <ArrowUpRight
+                        className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        style={{ color: 'var(--site-text-muted)' }}
+                      />
                     </a>
                   ))}
                 </div>
@@ -646,23 +788,35 @@ export function PortfolioShell({
         color: 'var(--site-text-primary)',
       }}
     >
+      {/* Scroll Progress Bar */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-[3px] z-50 origin-left pointer-events-none"
+        style={{
+          transform: `scaleX(${scrollProgress})`,
+          background:
+            'linear-gradient(90deg, var(--site-accent-primary), var(--site-accent-secondary))',
+        }}
+      />
+
       {/* HEADER */}
       <header
-        className="sticky top-0 z-40 w-full backdrop-blur-md border-b"
+        className="sticky top-0 z-40 w-full backdrop-blur-md border-b transition-shadow duration-300"
         style={{
           backgroundColor: 'var(--site-bg-primary)',
           borderColor: 'var(--site-border-default)',
         }}
       >
         <div className="max-w-7xl mx-auto px-4 md:px-6 h-18 flex items-center justify-between gap-4">
-          <a href="#hero" className="flex items-center gap-2.5 shrink-0">
+          <a href="#hero" className="flex items-center gap-2.5 shrink-0 group">
             {data.profile.logoUrl ? (
               <img src={data.profile.logoUrl} alt={data.profile.brandName} className="h-9 w-auto object-contain" />
             ) : (
               <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center font-extrabold text-sm"
+                className="w-9 h-9 rounded-lg flex items-center justify-center font-extrabold text-sm transition-transform duration-200 group-hover:scale-105"
                 style={{
-                  backgroundColor: 'var(--site-accent-primary)',
+                  background:
+                    'linear-gradient(135deg, var(--site-accent-primary), var(--site-accent-secondary))',
                   color: 'var(--site-on-accent)',
                 }}
               >
@@ -679,7 +833,9 @@ export function PortfolioShell({
               <a
                 key={item.href}
                 href={item.href}
-                className="text-sm font-medium transition-opacity hover:opacity-80"
+                className={`site-nav-link text-sm font-medium transition-colors ${
+                  activeSection === item.key ? 'is-active' : ''
+                }`}
                 style={{ color: 'var(--site-text-secondary)' }}
               >
                 {item.label}
@@ -723,7 +879,7 @@ export function PortfolioShell({
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="w-9 h-9 rounded-lg border inline-flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-lg border inline-flex items-center justify-center cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95"
               style={{
                 backgroundColor: 'var(--site-bg-secondary)',
                 borderColor: 'var(--site-border-default)',
@@ -801,7 +957,7 @@ export function PortfolioShell({
                 <a
                   key={item.href}
                   href={item.href}
-                  className="text-sm"
+                  className="text-sm transition-opacity hover:opacity-80"
                   style={{ color: 'var(--site-text-secondary)' }}
                 >
                   {item.label}
@@ -817,7 +973,7 @@ export function PortfolioShell({
                   target={s.url.startsWith('http') ? '_blank' : undefined}
                   rel={s.url.startsWith('http') ? 'noopener noreferrer' : undefined}
                   aria-label={s.type}
-                  className="w-9 h-9 rounded-lg border inline-flex items-center justify-center"
+                  className="w-9 h-9 rounded-lg border inline-flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5"
                   style={{
                     backgroundColor: 'var(--site-bg-card)',
                     borderColor: 'var(--site-border-default)',
@@ -844,6 +1000,25 @@ export function PortfolioShell({
           </div>
         </div>
       </footer>
+
+      {/* Floating Back-to-Top Button */}
+      <button
+        type="button"
+        aria-label="Back to top"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className={`fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full shadow-xl flex items-center justify-center cursor-pointer transition-all duration-300 ${
+          showBackToTop
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-4 pointer-events-none'
+        }`}
+        style={{
+          background:
+            'linear-gradient(135deg, var(--site-accent-primary), var(--site-accent-secondary))',
+          color: 'var(--site-on-accent)',
+        }}
+      >
+        <ArrowUp className="w-5 h-5" />
+      </button>
     </div>
   );
 }
