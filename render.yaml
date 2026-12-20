@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: mirsaidbek-portfolio-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --no-frozen-lockfile && pnpm --filter @portfolio/shared build && pnpm --filter @portfolio/api db:generate && pnpm --filter @portfolio/api build
+    startCommand: pnpm --filter @portfolio/api start:prod
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: portfolio-media
+      - key: FRONTEND_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY
+        generateValue: true
+      - key: REVALIDATE_URL
+        sync: false
+      - key: REVALIDATE_SECRET
+        sync: false
