@@ -9,9 +9,9 @@
 
 ## Joriy Holat
 
-- **Hozirgi bosqich:** `6/7-bosqich: Supabase .env ulash, lokal test/build tekshiruvi, Stitch dizayn qo‘llash va Production Deploy`
+- **Hozirgi bosqich:** `7.2-qadam: Render’da apps/api deploy qilish va Vercel’ga API_INTERNAL_URL ulash`
 - **Oxirgi yangilanish:** 2026-12-20
-- **Keyingi aniq qadam:** Supabase Dashboard’dan `.env` qiymatlarini kiritib `pnpm install`, `pnpm db:push`, `pnpm db:seed`, `pnpm test` ni ishga tushirish; Stitch MCP ulanganda Public UI tokenlari va komponentlarini moslashtirish; Vercel + Render’ga deploy qilish.
+- **Keyingi aniq qadam:** Render’ga kirib `render.yaml` orqali `apps/api` ni deploy qilish, olingan Render URL’ni Vercel’da `API_INTERNAL_URL` ga qo‘shib Redeploy qilish va Admin paneldan `+998 97 674 11 14` raqamini kiritib real DB → Public sayt sinovini o‘tkazish.
 
 ---
 
@@ -77,17 +77,17 @@
 - [x] **5.6.** Arizalar Inbox (`/admin/messages` — status, filtr, qidiruv, *Retry*) va Media Kutubxonasi (`/admin/media`)
 - [x] **5.7.** CMS & Dizayn sahifalari: `translations`, `sections`, `theme` (jonli preview + Reset), `settings` (SEO, TG/Email test, Parol)
 
-### 6-bosqich: To‘liq Avtomatik Testlash va Sifat Nazorati (QA)
-- [x] **6.1.** Backend Jest + Supertest testlari yozildi (`security-and-core.spec.ts`, `api.e2e.spec.ts`)
-- [x] **6.2.** Frontend Vitest + Playwright E2E testlari yozildi (`portfolio.unit.test.ts`, `portfolio.spec.ts`)
-- [ ] **6.3.** `pnpm install` + `pnpm test` + `pnpm build` + Lighthouse yakuniy tekshiruvi
+### 6-bosqich: To‘liq Avtomatik Testlash va Sifat Nazorati (QA) *(Bajarildi)*
+- [x] **6.1.** Backend Jest + Supertest testlari (`12/12 passed`)
+- [x] **6.2.** Frontend Vitest unit testlari (`3/3 passed`) + Playwright E2E testlari yozildi
+- [x] **6.3.** `npm run build:web` (`24/24` sahifa) va `npm run build:api` (`nest build`) 0 xato bilan o‘tdi
 
 ### 7-bosqich: Production Deploy (0$ Free Tier) va Ishga Tushirish
-- [ ] **7.1.** Supabase sozlash (PostgreSQL + Storage bucket + migratsiya + seed)
+- [x] **7.1.** Supabase (`mirsaidbek-portfolio`, `eu-central-1`, `portfolio-media` public bucket) + `db:push` + `db:seed` bajarildi
 - [ ] **7.2.** Render’da `apps/api` deploy va env o‘zgaruvchilarni kiritish
-- [ ] **7.3.** Vercel’da `apps/web` deploy, env sozlash va domen ulash
+- [x] **7.3.** Vercel’da `apps/web` deploy (`https://turgunovmirsaidbek-portfolio-nine.vercel.app`) — Render tayyor bo‘lgach `API_INTERNAL_URL` ulanadi
 - [ ] **7.4.** Tashqi Cron ping sozlash (har 10–14 daqiqada `GET /api/v1/health` — Render + Supabase uchun)
-- [ ] **7.5.** Jonli tekshiruv: `/admin` parolini almashtirish, Telegram/Email test qilish, real kontentni joylash
+- [ ] **7.5.** Jonli tekshiruv: Admin panelda `+998 97 674 11 14` va real kontentni kiritib Public saytda tasdiqlash
 
 ---
 
