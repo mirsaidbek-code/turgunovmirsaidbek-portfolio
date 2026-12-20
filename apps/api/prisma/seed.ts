@@ -57,15 +57,19 @@ const DEFAULT_TRANSLATIONS: Array<{
 ];
 
 async function main() {
-  // 1. Default Admin User (admin / admin with mustChangePassword: true)
-  const passwordHash = await bcrypt.hash('admin', 12);
+  // 1. Default Admin User (login: admin)
+  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || 'Iphone2027';
+  const passwordHash = await bcrypt.hash(initialPassword, 12);
   await prisma.adminUser.upsert({
     where: { username: 'admin' },
-    update: {},
+    update:
+      process.env.FORCE_RESET_ADMIN_PASSWORD === 'true'
+        ? { passwordHash, mustChangePassword: false }
+        : {},
     create: {
       username: 'admin',
       passwordHash,
-      mustChangePassword: true,
+      mustChangePassword: false,
       name: 'Mirsaidbek Admin',
     },
   });
