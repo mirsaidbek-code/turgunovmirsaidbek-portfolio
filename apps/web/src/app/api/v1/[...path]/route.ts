@@ -157,6 +157,18 @@ async function handleRequest(
           },
         });
       }
+      if (body.type === 'PROJECT_CLICK' && body.targetId) {
+        const proj = await sbRest<Array<{ id: string; viewsCount: number }>>('Project', {
+          query: `id=eq.${encodeURIComponent(String(body.targetId))}&select=id,viewsCount&limit=1`,
+        }).catch(() => []);
+        if (proj?.[0]) {
+          await sbRest('Project', {
+            method: 'PATCH',
+            query: `id=eq.${encodeURIComponent(proj[0].id)}`,
+            body: { viewsCount: (proj[0].viewsCount || 0) + 1, updatedAt: now },
+          }).catch(() => null);
+        }
+      }
       return NextResponse.json({ recorded: true });
     }
 
