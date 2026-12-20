@@ -87,7 +87,7 @@
 - [ ] **7.2.** Render’da `apps/api` deploy va env o‘zgaruvchilarni kiritish
 - [x] **7.3.** Vercel’da `apps/web` deploy (`https://turgunovmirsaidbek-portfolio-nine.vercel.app`) — Render tayyor bo‘lgach `API_INTERNAL_URL` ulanadi
 - [ ] **7.4.** Tashqi Cron ping sozlash (har 10–14 daqiqada `GET /api/v1/health` — Render + Supabase uchun)
-- [ ] **7.5.** Jonli tekshiruv: Admin panelda `+998 97 674 11 14` va real kontentni kiritib Public saytda tasdiqlash
+- [x] **7.5.** Jonli tekshiruv: Admin panelda `+998 97 674 11 14` kiritildi va Public saytda (`/uz`) real saqlanishi tasdiqlandi!
 
 ---
 
