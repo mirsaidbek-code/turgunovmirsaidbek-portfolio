@@ -9,9 +9,9 @@
 
 ## Joriy Holat
 
-- **Hozirgi bosqich:** `7.2-qadam: Render’da apps/api deploy qilish va Vercel’ga API_INTERNAL_URL ulash`
+- **Hozirgi bosqich:** `7.5-qadam: Supabase PostgreSQL + Storage Vercel’ga to‘liq ulandi — jonli Admin → Public test`
 - **Oxirgi yangilanish:** 2026-12-20
-- **Keyingi aniq qadam:** Render’ga kirib `render.yaml` orqali `apps/api` ni deploy qilish, olingan Render URL’ni Vercel’da `API_INTERNAL_URL` ga qo‘shib Redeploy qilish va Admin paneldan `+998 97 674 11 14` raqamini kiritib real DB → Public sayt sinovini o‘tkazish.
+- **Keyingi aniq qadam:** Vercel’dagi yangi deploy tayyor bo‘lishi bilan Admin panel (`/admin/contacts`) orqali `+998 97 674 11 14` raqamini kiritib Public saytda (`/uz`) real saqlanishini tasdiqlash. (Ixtiyoriy: Render’da NestJS `apps/api` ni ham alohida ulash mumkin.)
 
 ---
 
