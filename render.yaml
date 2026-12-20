@@ -3,8 +3,8 @@ services:
     name: mirsaidbek-portfolio-api
     runtime: node
     plan: free
-    buildCommand: pnpm install --no-frozen-lockfile && pnpm --filter @portfolio/shared build && pnpm --filter @portfolio/api db:generate && pnpm --filter @portfolio/api build
-    startCommand: pnpm --filter @portfolio/api start:prod
+    buildCommand: npm install --workspace=@portfolio/shared --workspace=@portfolio/api --include-workspace-root && npm run build --workspace=@portfolio/shared && npm run db:generate --workspace=@portfolio/api && npm run build --workspace=@portfolio/api
+    startCommand: npm run start:prod --workspace=@portfolio/api
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV

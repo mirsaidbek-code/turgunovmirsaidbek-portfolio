@@ -2,19 +2,24 @@
   "name": "mirsaidbek-portfolio-monorepo",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "pnpm@9.15.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "pnpm --parallel --filter \"@portfolio/*\" dev",
-    "dev:api": "pnpm --filter @portfolio/api dev",
-    "dev:web": "pnpm --filter @portfolio/web dev",
-    "build": "pnpm --filter @portfolio/shared build && pnpm --filter @portfolio/api build && pnpm --filter @portfolio/web build",
-    "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r lint",
-    "test": "pnpm --filter @portfolio/api test && pnpm --filter @portfolio/web test",
-    "test:e2e": "pnpm --filter @portfolio/web test:e2e",
-    "db:generate": "pnpm --filter @portfolio/api db:generate",
-    "db:migrate": "pnpm --filter @portfolio/api db:migrate",
-    "db:push": "pnpm --filter @portfolio/api db:push",
-    "db:seed": "pnpm --filter @portfolio/api db:seed"
+    "dev": "npm run dev --workspace=@portfolio/web",
+    "dev:api": "npm run dev --workspace=@portfolio/api",
+    "dev:web": "npm run dev --workspace=@portfolio/web",
+    "build": "npm run build --workspace=@portfolio/shared && npm run build --workspace=@portfolio/api && npm run build --workspace=@portfolio/web",
+    "build:web": "npm run build --workspace=@portfolio/shared && npm run build --workspace=@portfolio/web",
+    "build:api": "npm run build --workspace=@portfolio/shared && npm run build --workspace=@portfolio/api",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspace=@portfolio/api && npm run test --workspace=@portfolio/web",
+    "test:e2e": "npm run test:e2e --workspace=@portfolio/web",
+    "db:generate": "npm run db:generate --workspace=@portfolio/api",
+    "db:migrate": "npm run db:migrate --workspace=@portfolio/api",
+    "db:push": "npm run db:push --workspace=@portfolio/api",
+    "db:seed": "npm run db:seed --workspace=@portfolio/api"
   }
 }

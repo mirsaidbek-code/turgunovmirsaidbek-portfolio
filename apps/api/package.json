@@ -27,7 +27,7 @@
     "@nestjs/platform-express": "^10.4.15",
     "@nestjs/swagger": "^8.0.7",
     "@nestjs/throttler": "^6.3.0",
-    "@portfolio/shared": "workspace:*",
+    "@portfolio/shared": "*",
     "@prisma/client": "^6.1.0",
     "@supabase/supabase-js": "^2.47.10",
     "bcryptjs": "^2.4.3",

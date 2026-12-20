@@ -81,14 +81,17 @@ export function PortfolioShell({
     .filter((s) => s.isVisible)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
-  const navItems: Array<{ href: string; label: string; key: SectionKey }> = [
+  const allNavItems: Array<{ href: string; label: string; key: SectionKey }> = [
     { href: '#hero', label: tr('nav.home', 'Bosh sahifa'), key: 'hero' },
     { href: '#technologies', label: tr('nav.technologies', 'Texnologiyalar'), key: 'technologies' },
     { href: '#experience', label: tr('nav.experience', 'Ish joyim'), key: 'experience' },
     { href: '#projects', label: tr('nav.projects', 'Loyihalar'), key: 'projects' },
     { href: '#services', label: tr('nav.services', 'Xizmatlar'), key: 'services' },
     { href: '#contact', label: tr('nav.contact', 'Aloqa'), key: 'contact' },
-  ].filter((item) => orderedVisibleSections.some((s) => s.key === item.key));
+  ];
+  const navItems = allNavItems.filter((item) =>
+    orderedVisibleSections.some((s) => s.key === item.key),
+  );
 
   const contactCards = data.contacts.filter((c) => c.showInContact);
   const footerSocials = data.contacts.filter((c) => c.showInFooter);
