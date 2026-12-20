@@ -2,7 +2,9 @@ import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { DEFAULT_DARK_THEME, DEFAULT_LIGHT_THEME } from '@portfolio/shared';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({
+  datasourceUrl: process.env.DIRECT_URL || process.env.DATABASE_URL,
+});
 
 const DEFAULT_TRANSLATIONS: Array<{
   key: string;
@@ -213,29 +215,58 @@ async function main() {
     });
   }
 
-  if ((await prisma.project.count()) === 0) {
-    await prisma.project.createMany({
-      data: [
-        {
-          slug: 'personal-portfolio-cms',
-          title: {
-            uz: 'Dinamik Portfolio & CMS',
-            ru: 'Динамическое Портфолио и CMS',
-            en: 'Dynamic Portfolio & CMS',
-          },
-          description: {
-            uz: 'Next.js, NestJS va PostgreSQL asosida qurilgan 3 tilli, 2 mavzuli va to‘liq boshqariladigan shaxsiy portfolio tizimi.',
-            ru: 'Персональное портфолио на Next.js, NestJS и PostgreSQL с 3 языками, 2 темами и полной админ-панелью.',
-            en: 'Full-stack multilingual portfolio with 2 CSS-variable themes and complete CMS admin panel.',
-          },
-          gradient: 'linear-gradient(135deg, #091747 0%, #2563EB 100%)',
-          tags: ['Next.js', 'NestJS', 'PostgreSQL', 'Supabase'],
-          liveUrl: 'https://mirsaidbek.uz',
-          githubUrl: 'https://github.com/mirsaidbek',
-          isFeatured: true,
-          sortOrder: 0,
-        },
-      ],
+  const defaultProjects = [
+    {
+      slug: 'docsheet',
+      title: { uz: 'DocSheet', ru: 'DocSheet', en: 'DocSheet' },
+      description: {
+        uz: 'Hujjatlar va jadvallar bilan tezkor ishlash uchun qulay zamonaviy web-ilova.',
+        ru: 'Удобное современное веб-приложение для быстрой работы с документами и таблицами.',
+        en: 'A fast, modern web application for working seamlessly with documents and spreadsheets.',
+      },
+      gradient: 'linear-gradient(135deg, #0F172A 0%, #2563EB 100%)',
+      tags: ['Web App', 'Docs', 'Sheets', 'Vercel'],
+      liveUrl: 'https://doc-sheet-umber.vercel.app/',
+      githubUrl: null,
+      isFeatured: true,
+      sortOrder: 0,
+    },
+    {
+      slug: 'codetoimage',
+      title: { uz: 'CodeToImage', ru: 'CodeToImage', en: 'CodeToImage' },
+      description: {
+        uz: 'Dastur kodlarini chiroyli, estetik va yuqori sifatli rasm ko‘rinishiga o‘giruvchi web-vosita.',
+        ru: 'Веб-инструмент для превращения фрагментов кода в стильные изображения высокого качества.',
+        en: 'Turn code snippets into clean, customizable, high-resolution images for sharing.',
+      },
+      gradient: 'linear-gradient(135deg, #1E1B4B 0%, #7C3AED 100%)',
+      tags: ['Developer Tool', 'UI/UX', 'Canvas', 'Vercel'],
+      liveUrl: 'https://codetoimage-theta.vercel.app/',
+      githubUrl: null,
+      isFeatured: true,
+      sortOrder: 1,
+    },
+    {
+      slug: 'password-generator',
+      title: { uz: 'Password Generator', ru: 'Password Generator', en: 'Password Generator' },
+      description: {
+        uz: 'Xavfsiz va kuchli parollarni sozlanadigan parametrlar bilan bir zumda yaratuvchi web-ilova.',
+        ru: 'Веб-приложение для мгновенной генерации надёжных паролей с гибкими настройками.',
+        en: 'Generate strong, customizable, secure passwords in one click.',
+      },
+      gradient: 'linear-gradient(135deg, #064E3B 0%, #059669 100%)',
+      tags: ['Security', 'Utility', 'Web App', 'Vercel'],
+      liveUrl: 'https://password-generator-three-eta-86.vercel.app/',
+      githubUrl: null,
+      isFeatured: true,
+      sortOrder: 2,
+    },
+  ];
+  for (const proj of defaultProjects) {
+    await prisma.project.upsert({
+      where: { slug: proj.slug },
+      update: {},
+      create: proj,
     });
   }
 
