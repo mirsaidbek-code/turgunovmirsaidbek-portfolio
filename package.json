@@ -1,0 +1,20 @@
+{
+  "name": "mirsaidbek-portfolio-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"@portfolio/*\" dev",
+    "dev:api": "pnpm --filter @portfolio/api dev",
+    "dev:web": "pnpm --filter @portfolio/web dev",
+    "build": "pnpm --filter @portfolio/shared build && pnpm --filter @portfolio/api build && pnpm --filter @portfolio/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @portfolio/api test && pnpm --filter @portfolio/web test",
+    "test:e2e": "pnpm --filter @portfolio/web test:e2e",
+    "db:generate": "pnpm --filter @portfolio/api db:generate",
+    "db:migrate": "pnpm --filter @portfolio/api db:migrate",
+    "db:push": "pnpm --filter @portfolio/api db:push",
+    "db:seed": "pnpm --filter @portfolio/api db:seed"
+  }
+}

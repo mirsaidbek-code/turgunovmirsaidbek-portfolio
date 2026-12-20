@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark scroll-smooth overflow-x-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mirsaidbek Turgunov — Web Developer</title>
+  <meta name="description" content="Mirsaidbek Turgunov — Web Developer, Frontend Developer va Digital Solutions Creator. Zamonaviy web-saytlar, Telegram botlar va raqamli yechimlar.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'sapphire-deep': '#091747',
+            'sapphire-mid': '#0D2C8E',
+            'sapphire-card': '#1746A2',
+            'sapphire-accent': '#3B82F6',
+            'sapphire-glow': '#7DB2FF',
+            'sapphire-ice': '#E6F0FF',
+            'light-primary': '#0058BE',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#2170E4',
+            'light-on-primary-container': '#FEFCFF',
+            'light-secondary': '#315AB6',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#789DFE',
+            'light-on-secondary-container': '#003182',
+            'light-background': '#FBF8FF',
+            'light-on-background': '#091747',
+            'light-surface': '#FBF8FF',
+            'light-surface-container-low': '#F3F2FF',
+            'light-surface-container': '#ECECFF',
+            'light-surface-container-high': '#E4E7FF',
+            'light-on-surface': '#091747',
+            'light-on-surface-variant': '#424754',
+            'light-outline': '#727785',
+            'light-outline-variant': '#C2C6D6',
+            'dark-primary': '#3B82F6',
+            'dark-on-primary': '#FFFFFF',
+            'dark-primary-container': '#1746A2',
+            'dark-on-primary-container': '#E6F0FF',
+            'dark-secondary': '#7DB2FF',
+            'dark-on-secondary': '#002B73',
+            'dark-secondary-container': '#0D2C8E',
+            'dark-on-secondary-container': '#E6F0FF',
+            'dark-background': '#091747',
+            'dark-on-background': '#E6F0FF',
+            'dark-surface': '#091747',
+            'dark-surface-container-low': '#0B1D5C',
+            'dark-surface-container': '#0D2C8E',
+            'dark-surface-container-high': '#1746A2',
+            'dark-on-surface': '#E6F0FF',
+            'dark-on-surface-variant': '#B8C4FD',
+            'dark-outline': '#7DB2FF',
+            'dark-outline-variant': '#2A4699',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '80px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Manrope"', 'sans-serif'],
+            'headline': ['"Manrope"', 'sans-serif'],
+            'title': ['"DM Sans"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"DM Sans"', 'sans-serif'],
+            'mono': ['"DM Sans"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '800' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'display-md': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'title-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+            'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '350ms',
+            'card-hover': '250ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    @keyframes sapphireShift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.45; }
+      50% { transform: translate3d(18px, -14px, 0) scale(1.04); opacity: 0.65; }
+    }
+    @keyframes portraitGlowMove {
+      0%, 100% { transform: translate3d(-6px, 4px, 0) scale(1); opacity: 0.55; }
+      50% { transform: translate3d(8px, -8px, 0) scale(1.06); opacity: 0.85; }
+    }
+    @keyframes particleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.35; }
+      50% { transform: translate3d(6px, -14px, 0); opacity: 0.75; }
+    }
+    @keyframes heroFadeUp {
+      0% { opacity: 0; transform: translate3d(0, 16px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes portraitEnter {
+      0% { opacity: 0; transform: scale(0.97) translate3d(0, 12px, 0); }
+      100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+    }
+    @keyframes techMarquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    @keyframes iconBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes dotPulse {
+      0% { box-shadow: 0 0 0 0 rgba(125,178,255,.65); }
+      70% { box-shadow: 0 0 0 9px rgba(125,178,255,0); }
+      100% { box-shadow: 0 0 0 0 rgba(125,178,255,0); }
+    }
+    @keyframes gradientSweep {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .animate-sapphire-glow { animation: sapphireShift 12s ease-in-out infinite; }
+    .animate-portrait-glow { animation: portraitGlowMove 8s ease-in-out infinite; }
+    .animate-particle { animation: particleFloat 7s ease-in-out infinite; }
+    .icon-bob { animation: iconBob 3.6s ease-in-out infinite; animation-delay: var(--bob-delay, 0s); }
+    .dot-pulse { animation: dotPulse 2s ease-out infinite; }
+
+    .hero-stagger-1 { animation: heroFadeUp 0.6s cubic-bezier(0.2, 0, 0, 1) 0.05s both; }
+    .hero-stagger-2 { animation: heroFadeUp 0.65s cubic-bezier(0.2, 0, 0, 1) 0.14s both; }
+    .hero-stagger-3 { animation: heroFadeUp 0.65s cubic-bezier(0.2, 0, 0, 1) 0.24s both; }
+    .hero-stagger-4 { animation: heroFadeUp 0.65s cubic-bezier(0.2, 0, 0, 1) 0.34s both; }
+    .hero-portrait-enter { animation: portraitEnter 0.8s cubic-bezier(0.2, 0, 0, 1) 0.2s both; }
+
+    .nav-link { position: relative; padding-bottom: 4px; }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background-color: #7DB2FF;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after,
+    .nav-link.is-active::after { transform: scaleX(1); transform-origin: left; }
+    .nav-link.is-active { color: #7DB2FF !important; }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: techMarquee 36s linear 0.8s infinite;
+    }
+    .marquee-wrapper:hover .marquee-track { animation-play-state: paused; }
+
+    #scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 100%;
+      z-index: 60; pointer-events: none;
+      background: linear-gradient(90deg, #3B82F6, #7DB2FF, #E6F0FF);
+      transform: scaleX(0); transform-origin: left;
+      box-shadow: 0 0 10px rgba(125,178,255,.6);
+    }
+
+    .st-item { transition: opacity .55s cubic-bezier(.2,0,0,1), transform .55s cubic-bezier(.2,0,0,1); transition-delay: var(--st-delay, 0ms); }
+    .st-item.st-pending { opacity: 0; transform: translate3d(0, 22px, 0) scale(.98); }
+    .st-item.st-pending.st-in { opacity: 1; transform: none; }
+
+    .title-line { position: relative; }
+    .title-line::after {
+      content: ""; display: block; height: 3px; width: 56px; margin-top: 10px; border-radius: 9999px;
+      background: linear-gradient(90deg, #3B82F6, #7DB2FF);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .75s cubic-bezier(.2,0,0,1) .15s;
+    }
+    .title-line.tl-in::after { transform: scaleX(1); }
+
+    .shine { position: relative; overflow: hidden; isolation: isolate; }
+    .shine::before {
+      content: ""; position: absolute; top: 0; left: -75%; width: 50%; height: 100%; z-index: -1;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent);
+      transform: skewX(-20deg); transition: left .7s ease;
+    }
+    .shine:hover::before { left: 130%; }
+
+    .tilt-card { transform-style: preserve-3d; will-change: transform; }
+    .tilt-card.tilting { transition: transform .08s linear, box-shadow .25s ease; }
+    .tilt-card.tilt-reset { transition: transform .45s cubic-bezier(.2,0,0,1), box-shadow .25s ease; }
+
+    .hero-name-sweep {
+      background-image: linear-gradient(90deg, currentColor 0%, #7DB2FF 25%, currentColor 50%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientSweep 6s linear infinite;
+    }
+
+    #hero-portrait-wrap { transition: transform .25s ease-out; will-change: transform; }
+
+    html, body { max-width: 100%; overflow-x: clip; }
+    img, svg, video { max-width: 100%; }
+    main, header, footer, section { min-width: 0; }
+    .marquee-wrapper { max-width: 100vw; }
+    h1, h2, h3, p { overflow-wrap: anywhere; }
+
+    @media (max-width: 480px) {
+      .marquee-track > div > div { padding-left: 16px; padding-right: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-sapphire-glow, .animate-portrait-glow, .animate-particle,
+      .hero-stagger-1, .hero-stagger-2, .hero-stagger-3, .hero-stagger-4,
+      .hero-portrait-enter, .marquee-track, .icon-bob, .dot-pulse, .hero-name-sweep { animation: none !important; }
+      #scroll-progress, .title-line::after, .shine::before, .nav-link::after,
+      .st-item, .st-item.st-pending { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .title-line::after { transform: scaleX(1); }
+      .hero-name-sweep { -webkit-text-fill-color: currentColor; background: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-sapphire-accent selection:text-sapphire-ice overflow-x-hidden transition-colors duration-surface-enter">
+
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <div class="relative min-h-screen flex flex-col overflow-x-clip">
+
+    <!-- Ambient lighting (dark mode) -->
+    <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0 hidden dark:block">
+      <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-sapphire-accent/15 blur-3xl animate-sapphire-glow"></div>
+      <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-sapphire-mid/35 blur-3xl animate-sapphire-glow" style="animation-delay: -5s;"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header id="site-header" class="sticky top-0 z-40 w-full backdrop-blur-md bg-light-surface/90 dark:bg-sapphire-deep/85 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/50 transition-all duration-surface-enter ease-surface-enter">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg h-20 flex items-center justify-between gap-gutter-sm min-w-0">
+
+        <a href="#home" class="shrink-0 flex items-center gap-gutter-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sapphire-glow rounded-md active:scale-95 transition-transform duration-state-change">
+          <div class="w-10 h-10 rounded-md bg-light-primary dark:bg-sapphire-card border border-sapphire-glow/40 flex items-center justify-center shadow-md shadow-sapphire-accent/20 group-hover:border-sapphire-glow group-hover:scale-105 transition-all duration-state-change">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4.5 18.5V5.5L12 13L19.5 5.5V18.5" stroke="#E6F0FF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <span id="brand-header" class="hidden min-[480px]:inline font-headline text-title-lg tracking-tight text-light-on-surface dark:text-sapphire-ice">MIRSAIDBEK</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-gutter-lg xl:gap-gutter-xl">
+          <a href="#home" data-i18n="nav.home" class="nav-link font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors duration-state-change">Bosh sahifa</a>
+          <a href="#about" data-i18n="nav.about" class="nav-link font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors duration-state-change">Men haqimda</a>
+          <a href="#projects" data-i18n="nav.projects" class="nav-link font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors duration-state-change">Loyihalar</a>
+          <a href="#technologies" data-i18n="nav.technologies" class="nav-link font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors duration-state-change">Texnologiyalar</a>
+          <a href="#services" data-i18n="nav.services" class="nav-link font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors duration-state-change">Xizmatlar</a>
+          <a href="#contact" data-i18n="nav.contact" class="nav-link font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors duration-state-change">Aloqa</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div role="group" aria-label="Language switcher" class="flex items-center p-1 rounded-full bg-light-surface-container dark:bg-sapphire-mid/80 border border-light-outline-variant dark:border-dark-outline-variant">
+            <button type="button" data-lang-btn="uz" aria-pressed="true" class="lang-btn px-2.5 py-1 rounded-full font-label text-label-sm transition-all duration-state-change active:scale-95 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">UZ</button>
+            <button type="button" data-lang-btn="ru" aria-pressed="false" class="lang-btn px-2.5 py-1 rounded-full font-label text-label-sm transition-all duration-state-change active:scale-95 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-sapphire-ice">RU</button>
+            <button type="button" data-lang-btn="en" aria-pressed="false" class="lang-btn px-2.5 py-1 rounded-full font-label text-label-sm transition-all duration-state-change active:scale-95 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-sapphire-ice">EN</button>
+          </div>
+
+          <button id="theme-toggle" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container dark:bg-sapphire-mid/80 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-sapphire-ice hover:border-sapphire-glow hover:text-sapphire-glow hover:scale-105 active:scale-95 transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sapphire-glow">
+            <span id="theme-icon" class="material-symbols-outlined text-title-md transition-transform duration-surface-enter ease-surface-enter">light_mode</span>
+          </button>
+
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container dark:bg-sapphire-mid/80 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-sapphire-ice hover:border-sapphire-glow hover:scale-105 active:scale-95 transition-all duration-state-change">
+            <span id="mobile-menu-icon" class="material-symbols-outlined text-title-md">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav" class="hidden lg:hidden border-t border-light-outline-variant/60 dark:border-dark-outline-variant/50 bg-light-surface/95 dark:bg-sapphire-deep/95 backdrop-blur-md">
+        <nav aria-label="Mobile Navigation" class="max-w-7xl mx-auto px-gutter-md py-gutter-md flex flex-col gap-gutter-xs">
+          <a href="#home" data-i18n="nav.home" class="mobile-nav-link px-gutter-md py-2.5 rounded-md font-label text-label-lg text-light-on-surface dark:text-sapphire-ice hover:bg-light-surface-container dark:hover:bg-sapphire-mid">Bosh sahifa</a>
+          <a href="#about" data-i18n="nav.about" class="mobile-nav-link px-gutter-md py-2.5 rounded-md font-label text-label-lg text-light-on-surface dark:text-sapphire-ice hover:bg-light-surface-container dark:hover:bg-sapphire-mid">Men haqimda</a>
+          <a href="#projects" data-i18n="nav.projects" class="mobile-nav-link px-gutter-md py-2.5 rounded-md font-label text-label-lg text-light-on-surface dark:text-sapphire-ice hover:bg-light-surface-container dark:hover:bg-sapphire-mid">Loyihalar</a>
+          <a href="#technologies" data-i18n="nav.technologies" class="mobile-nav-link px-gutter-md py-2.5 rounded-md font-label text-label-lg text-light-on-surface dark:text-sapphire-ice hover:bg-light-surface-container dark:hover:bg-sapphire-mid">Texnologiyalar</a>
+          <a href="#services" data-i18n="nav.services" class="mobile-nav-link px-gutter-md py-2.5 rounded-md font-label text-label-lg text-light-on-surface dark:text-sapphire-ice hover:bg-light-surface-container dark:hover:bg-sapphire-mid">Xizmatlar</a>
+          <a href="#contact" data-i18n="nav.contact" class="mobile-nav-link px-gutter-md py-2.5 rounded-md font-label text-label-lg text-light-on-surface dark:text-sapphire-ice hover:bg-light-surface-container dark:hover:bg-sapphire-mid">Aloqa</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="relative z-10 flex-1">
+
+      <!-- HERO -->
+      <section id="home" class="relative overflow-hidden py-16 md:py-24 bg-gradient-to-br from-light-surface via-light-surface-container-low to-light-surface-container dark:from-sapphire-deep dark:via-sapphire-mid/55 dark:to-sapphire-deep border-b border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+        <div id="hero-spotlight" aria-hidden="true" class="pointer-events-none absolute -top-48 -left-48 w-96 h-96 rounded-full bg-sapphire-accent/15 blur-3xl opacity-0 transition-opacity duration-surface-enter hidden dark:block"></div>
+
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden hidden dark:block">
+          <span class="absolute top-16 left-12 w-1.5 h-1.5 rounded-full bg-sapphire-glow/50 animate-particle"></span>
+          <span class="absolute top-1/3 left-1/2 w-2 h-2 rounded-full bg-sapphire-accent/40 animate-particle" style="animation-delay: -2.5s;"></span>
+          <span class="absolute bottom-20 left-1/4 w-1.5 h-1.5 rounded-full bg-sapphire-glow/45 animate-particle" style="animation-delay: -4.5s;"></span>
+          <span class="absolute top-24 right-1/3 w-1 h-1 rounded-full bg-sapphire-ice/50 animate-particle" style="animation-delay: -1.5s;"></span>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+          <div class="lg:col-span-7 min-w-0 flex flex-col items-start gap-gutter-lg">
+            <div class="hero-stagger-1 flex flex-wrap items-center gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 rounded-full bg-light-secondary-container/40 dark:bg-sapphire-card/70 border border-sapphire-glow/35 text-light-on-secondary-container dark:text-sapphire-ice font-label text-label-sm uppercase tracking-wider">
+                <span class="material-symbols-outlined text-body-md text-light-primary dark:text-sapphire-glow" aria-hidden="true">code</span>
+                <span id="hero-role">WEB DEVELOPER &amp; FRONTEND DEVELOPER</span>
+              </span>
+
+              <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-surface-container dark:bg-sapphire-mid/70 border border-light-outline-variant dark:border-sapphire-glow/25 font-label text-label-sm text-light-on-surface-variant dark:text-sapphire-ice">
+                <span id="hero-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-sapphire-glow dot-pulse"></span>
+                <span id="hero-status">Loyihalar uchun ochiq</span>
+              </span>
+            </div>
+
+            <div class="hero-stagger-2 flex flex-col gap-gutter-sm max-w-full">
+              <p class="font-title text-title-md text-light-primary dark:text-sapphire-glow">
+                <span id="hero-intro">Salom, men Mirsaidbek Turgunov</span>
+              </p>
+              <h1 id="hero-heading" class="hero-name-sweep font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-sapphire-ice text-balance">Mirsaidbek Turgunov</h1>
+            </div>
+
+            <p id="hero-description" class="hero-stagger-3 font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">Zamonaviy web-saytlar, Telegram botlar va raqamli yechimlar yarataman.</p>
+
+            <div class="hero-stagger-4 flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <a href="#projects" class="shine group/btn inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg font-medium shadow-lg shadow-sapphire-accent/25 hover:shadow-xl hover:shadow-sapphire-accent/40 hover:bg-sapphire-accent dark:hover:bg-sapphire-glow dark:hover:text-sapphire-deep hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sapphire-glow">
+                <span class="material-symbols-outlined text-title-md group-hover/btn:scale-110 transition-transform duration-state-change" aria-hidden="true">grid_view</span>
+                <span data-i18n="hero.ctaProjects">Loyihalarimni ko‘rish</span>
+              </a>
+
+              <a href="#contact" class="group/btn inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-light-surface-container dark:bg-sapphire-card/65 backdrop-blur-md border border-light-outline-variant dark:border-sapphire-glow/35 text-light-on-surface dark:text-sapphire-ice font-label text-label-lg font-medium hover:border-sapphire-glow hover:bg-light-surface-container-high dark:hover:bg-sapphire-card/90 hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sapphire-glow">
+                <span class="material-symbols-outlined text-title-md group-hover/btn:translate-x-0.5 transition-transform duration-state-change" aria-hidden="true">arrow_forward</span>
+                <span data-i18n="hero.ctaContact">Bog‘lanish</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 min-w-0 flex justify-center lg:justify-end">
+            <div id="hero-portrait-wrap" class="relative w-full max-w-md hero-portrait-enter">
+              <div aria-hidden="true" class="absolute -inset-4 rounded-xl bg-sapphire-accent/25 dark:bg-sapphire-accent/35 blur-2xl animate-portrait-glow"></div>
+              <div class="group relative rounded-lg overflow-hidden border border-light-outline-variant dark:border-sapphire-glow/40 bg-light-surface-container dark:bg-sapphire-mid shadow-2xl shadow-sapphire-deep/60 aspect-[3/4]">
+                <img id="hero-portrait-img" src="images/mirsaidbek.png" alt="Mirsaidbek Turgunov — Web Developer &amp; Frontend Developer" class="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-surface-enter ease-surface-enter">
+                <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-t from-sapphire-deep/45 via-transparent to-transparent"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+
+          <div class="lg:col-span-5 min-w-0">
+            <div id="about-visual-container" class="relative rounded-lg overflow-hidden border border-light-outline-variant dark:border-sapphire-glow/30 bg-light-surface-container dark:bg-sapphire-card/50 shadow-xl shadow-sapphire-deep/30 aspect-[4/3]">
+              <!-- Rendered dynamically: custom image or Royal Sapphire code workspace card -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 min-w-0 flex flex-col gap-gutter-md">
+            <span data-i18n="about.eyebrow" class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-sapphire-glow">SHAXSIY BREND</span>
+            <h2 data-i18n="about.title" class="title-line font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-sapphire-ice">Men haqimda</h2>
+
+            <p id="about-p1" class="font-body text-body-lg text-light-on-surface dark:text-sapphire-ice max-w-prose text-pretty"></p>
+            <p id="about-p2" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty"></p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-sm">
+              <div class="st-item p-gutter-md rounded-md bg-light-surface-container dark:bg-sapphire-card/50 border border-light-outline-variant dark:border-dark-outline-variant">
+                <p data-i18n="about.pillar1Title" class="font-title text-title-md text-light-on-surface dark:text-sapphire-ice">Frontend</p>
+                <p data-i18n="about.pillar1Desc" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tezkor va moslashuvchan UI</p>
+              </div>
+              <div class="st-item p-gutter-md rounded-md bg-light-surface-container dark:bg-sapphire-card/50 border border-light-outline-variant dark:border-dark-outline-variant">
+                <p data-i18n="about.pillar2Title" class="font-title text-title-md text-light-on-surface dark:text-sapphire-ice">Avtomatlashtirish</p>
+                <p data-i18n="about.pillar2Desc" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Telegram bot va tizimlar</p>
+              </div>
+              <div class="st-item p-gutter-md rounded-md bg-light-surface-container dark:bg-sapphire-card/50 border border-light-outline-variant dark:border-dark-outline-variant">
+                <p data-i18n="about.pillar3Title" class="font-title text-title-md text-light-on-surface dark:text-sapphire-ice">Raqamli xizmat</p>
+                <p data-i18n="about.pillar3Desc" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Hujjat, jadval va taqdimotlar</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="py-16 md:py-24 bg-light-surface-container-low dark:bg-sapphire-mid/30 border-y border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-i18n="projects.eyebrow" class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-sapphire-glow">PORTFOLIO NAMUNALARI</span>
+              <h2 data-i18n="projects.title" class="title-line font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-sapphire-ice">Loyihalarim</h2>
+            </div>
+            <p data-i18n="projects.subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md text-pretty">
+              Biznes va foydalanuvchilar uchun mo‘ljallangan zamonaviy web-saytlar, botlar va raqamli interfeys namunalari.
+            </p>
+          </div>
+
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Dynamically rendered from PortfolioStore -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TECHNOLOGIES -->
+      <section id="technologies" class="py-16 md:py-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg mb-gutter-xl flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-i18n="tech.eyebrow" class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-sapphire-glow">TEXNOLOGIK STEK</span>
+            <h2 data-i18n="tech.title" class="title-line font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-sapphire-ice">Texnologiyalar</h2>
+          </div>
+          <p data-i18n="tech.subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md text-pretty">
+            Loyihalarni tezkor, ishonchli va estetik jihatdan mukammal darajada amalga oshirishda foydalaniladigan asosiy vositalar.
+          </p>
+        </div>
+
+        <div class="marquee-wrapper relative w-full overflow-hidden py-gutter-sm">
+          <div id="tech-marquee-track" class="marquee-track">
+            <!-- Dynamically rendered as two seamless halves -->
+          </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg mt-gutter-lg flex justify-center">
+          <div class="inline-flex flex-wrap items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-full bg-light-surface-container dark:bg-sapphire-mid/70 border border-light-outline-variant dark:border-sapphire-glow/30 max-w-full">
+            <span class="material-symbols-outlined text-title-md text-light-primary dark:text-sapphire-glow" aria-hidden="true">auto_awesome</span>
+            <span class="font-label text-label-lg text-light-on-surface dark:text-sapphire-ice">Vibe Coding</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-i18n="tech.vibeDesc">— Tezkor AI yordamida prototiplash va ishlab chiqish</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVICES -->
+      <section id="services" class="py-16 md:py-24 bg-light-surface-container-low dark:bg-sapphire-mid/30 border-y border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-i18n="services.eyebrow" class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-sapphire-glow">PROFESSIONAL XIZMATLAR</span>
+            <h2 data-i18n="services.title" class="title-line font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-sapphire-ice">Mening xizmatlarim</h2>
+          </div>
+
+          <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Dynamically rendered from PortfolioStore -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="py-16 md:py-24">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm max-w-2xl">
+            <span data-i18n="contact.eyebrow" class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-sapphire-glow">ALOQA</span>
+            <h2 data-i18n="contact.title" class="title-line font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface dark:text-sapphire-ice">Keling, birgalikda ishlaymiz</h2>
+            <p data-i18n="contact.subtitle" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Yangi loyiha, hamkorlik yoki raqamli xizmatlar bo‘yicha quyidagi kanallar orqali bevosita bog‘lanishingiz mumkin.
+            </p>
+          </div>
+
+          <div id="contacts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+            <!-- Dynamically rendered from PortfolioStore -->
+          </div>
+
+          <!-- Direct Message Form (connects to Admin Panel Inbox) -->
+          <div class="mt-gutter-sm p-gutter-lg md:p-gutter-xl rounded-xl bg-light-surface-container/80 dark:bg-sapphire-card/45 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+              <div class="lg:col-span-5 flex flex-col gap-gutter-sm">
+                <span data-i18n="contact.formEyebrow" class="font-label text-label-sm uppercase tracking-wider text-light-primary dark:text-sapphire-glow">TEZKOR XABAR</span>
+                <h3 data-i18n="contact.formTitle" class="font-headline text-headline-md text-light-on-surface dark:text-sapphire-ice">Xabar qoldiring</h3>
+                <p data-i18n="contact.formDesc" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Loyihangiz haqida qisqacha yozib qoldiring — xabaringiz to‘g‘ridan-to‘g‘ri boshqaruv paneliga tushadi va tez orada siz bilan bog‘lanaman.
+                </p>
+              </div>
+              <form id="contact-form" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-1.5">
+                  <label for="cf-name" data-i18n="contact.nameLabel" class="font-label text-label-sm text-light-on-surface dark:text-sapphire-ice">Ismingiz</label>
+                  <input id="cf-name" name="name" type="text" required maxlength="80" placeholder="Ali Valiyev" class="w-full rounded-md bg-light-surface dark:bg-sapphire-deep/80 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-sapphire-ice placeholder:text-light-outline dark:placeholder:text-dark-on-surface-variant/60 px-3.5 py-2.5 text-body-md focus:border-sapphire-accent focus:ring-2 focus:ring-sapphire-accent/30 outline-none transition">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label for="cf-contact" data-i18n="contact.contactInputLabel" class="font-label text-label-sm text-light-on-surface dark:text-sapphire-ice">Telegram / Telefon / Email</label>
+                  <input id="cf-contact" name="contact" type="text" required maxlength="100" placeholder="@username / +998..." class="w-full rounded-md bg-light-surface dark:bg-sapphire-deep/80 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-sapphire-ice placeholder:text-light-outline dark:placeholder:text-dark-on-surface-variant/60 px-3.5 py-2.5 text-body-md focus:border-sapphire-accent focus:ring-2 focus:ring-sapphire-accent/30 outline-none transition">
+                </div>
+                <div class="sm:col-span-2 flex flex-col gap-1.5">
+                  <label for="cf-subject" data-i18n="contact.subjectLabel" class="font-label text-label-sm text-light-on-surface dark:text-sapphire-ice">Mavzu</label>
+                  <input id="cf-subject" name="subject" type="text" maxlength="120" placeholder="Web-sayt / Telegram bot..." class="w-full rounded-md bg-light-surface dark:bg-sapphire-deep/80 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-sapphire-ice placeholder:text-light-outline dark:placeholder:text-dark-on-surface-variant/60 px-3.5 py-2.5 text-body-md focus:border-sapphire-accent focus:ring-2 focus:ring-sapphire-accent/30 outline-none transition">
+                </div>
+                <div class="sm:col-span-2 flex flex-col gap-1.5">
+                  <label for="cf-text" data-i18n="contact.messageLabel" class="font-label text-label-sm text-light-on-surface dark:text-sapphire-ice">Xabar matni</label>
+                  <textarea id="cf-text" name="text" rows="3" required maxlength="1000" placeholder="..." class="w-full rounded-md bg-light-surface dark:bg-sapphire-deep/80 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-sapphire-ice placeholder:text-light-outline dark:placeholder:text-dark-on-surface-variant/60 px-3.5 py-2.5 text-body-md focus:border-sapphire-accent focus:ring-2 focus:ring-sapphire-accent/30 outline-none transition resize-y"></textarea>
+                </div>
+                <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <p id="cf-feedback" role="status" aria-live="polite" class="font-label text-label-sm text-emerald-600 dark:text-emerald-400 min-h-[20px]"></p>
+                  <button type="submit" class="shine inline-flex items-center gap-gutter-xs px-gutter-lg py-3 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg font-medium shadow-md shadow-sapphire-accent/25 hover:bg-sapphire-accent dark:hover:bg-sapphire-glow dark:hover:text-sapphire-deep active:scale-[0.98] transition-all duration-state-change">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                    <span data-i18n="contact.sendBtn">Yuborish</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-10 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/50 bg-light-surface-container-low dark:bg-sapphire-deep py-gutter-xl">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs max-w-sm">
+            <span id="brand-footer" class="font-headline text-title-lg text-light-on-surface dark:text-sapphire-ice">MIRSAIDBEK</span>
+            <p data-i18n="footer.desc" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Web Developer, Frontend Developer va raqamli yechimlar bo‘yicha shaxsiy portfolio.
+            </p>
+          </div>
+
+          <nav aria-label="Footer Navigation" class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-sm">
+            <a href="#home" data-i18n="nav.home" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors">Bosh sahifa</a>
+            <a href="#about" data-i18n="nav.about" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors">Men haqimda</a>
+            <a href="#projects" data-i18n="nav.projects" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors">Loyihalar</a>
+            <a href="#technologies" data-i18n="nav.technologies" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors">Texnologiyalar</a>
+            <a href="#services" data-i18n="nav.services" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors">Xizmatlar</a>
+            <a href="#contact" data-i18n="nav.contact" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-sapphire-glow transition-colors">Aloqa</a>
+          </nav>
+
+          <div id="footer-socials" class="flex items-center gap-gutter-sm">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40 flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-center sm:text-left">
+          <span id="footer-rights" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">© 2026 MIRSAIDBEK. Barcha huquqlar himoyalangan.</span>
+          <div class="flex items-center gap-gutter-md">
+            <span id="footer-edition" class="font-label text-label-sm text-light-on-surface-variant dark:text-sapphire-glow/80">Royal Sapphire Edition</span>
+            <a href="admin.html" title="Admin Panel (Ctrl+Shift+A)" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-light-surface-container dark:bg-sapphire-card/50 border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface-variant dark:text-sapphire-ice/80 hover:border-sapphire-glow hover:text-light-primary dark:hover:text-sapphire-glow transition-colors">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">admin_panel_settings</span>
+              <span>Admin</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Back-to-Top -->
+    <button id="back-to-top" type="button" aria-label="Back to top" class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-xl shadow-sapphire-accent/35 flex items-center justify-center opacity-0 pointer-events-none translate-y-4 hover:bg-sapphire-glow hover:text-sapphire-deep transition-all duration-surface-enter ease-surface-enter focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sapphire-glow">
+      <span class="material-symbols-outlined">arrow_upward</span>
+    </button>
+
+  </div>
+
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Store = window.PortfolioStore;
+      var data = Store.getData();
+      var currentLang = 'uz';
+      var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var hasFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      // Track visit once per session
+      try {
+        if (!sessionStorage.getItem('mirsaidbek_visit_counted')) {
+          Store.incrementViews();
+          sessionStorage.setItem('mirsaidbek_visit_counted', '1');
+        }
+      } catch (e) {}
+
+      var uiTranslations = {
+        uz: {
+          'nav.home': 'Bosh sahifa',
+          'nav.about': 'Men haqimda',
+          'nav.projects': 'Loyihalar',
+          'nav.technologies': 'Texnologiyalar',
+          'nav.services': 'Xizmatlar',
+          'nav.contact': 'Aloqa',
+          'hero.ctaProjects': 'Loyihalarimni ko‘rish',
+          'hero.ctaContact': 'Bog‘lanish',
+          'about.eyebrow': 'SHAXSIY BREND',
+          'about.title': 'Men haqimda',
+          'about.pillar1Title': 'Frontend',
+          'about.pillar1Desc': 'Tezkor va moslashuvchan UI',
+          'about.pillar2Title': 'Avtomatlashtirish',
+          'about.pillar2Desc': 'Telegram bot va tizimlar',
+          'about.pillar3Title': 'Raqamli xizmat',
+          'about.pillar3Desc': 'Hujjat, jadval va taqdimotlar',
+          'projects.eyebrow': 'PORTFOLIO NAMUNALARI',
+          'projects.title': 'Loyihalarim',
+          'projects.subtitle': 'Biznes va foydalanuvchilar uchun mo‘ljallangan zamonaviy web-saytlar, botlar va raqamli interfeys namunalari.',
+          'projects.liveDemo': 'Live Demo',
+          'projects.sourceCode': 'Kod',
+          'projects.empty': 'Hozircha loyihalar qo‘shilmagan.',
+          'tech.eyebrow': 'TEXNOLOGIK STEK',
+          'tech.title': 'Texnologiyalar',
+          'tech.subtitle': 'Loyihalarni tezkor, ishonchli va estetik jihatdan mukammal darajada amalga oshirishda foydalaniladigan asosiy vositalar.',
+          'tech.vibeDesc': '— Tezkor AI yordamida prototiplash va ishlab chiqish',
+          'services.eyebrow': 'PROFESSIONAL XIZMATLAR',
+          'services.title': 'Mening xizmatlarim',
+          'contact.eyebrow': 'ALOQA',
+          'contact.title': 'Keling, birgalikda ishlaymiz',
+          'contact.subtitle': 'Yangi loyiha, hamkorlik yoki raqamli xizmatlar bo‘yicha quyidagi kanallar orqali bevosita bog‘lanishingiz mumkin.',
+          'contact.emailLabel': 'Elektron pochta',
+          'contact.phoneLabel': 'Telefon raqam',
+          'contact.formEyebrow': 'TEZKOR XABAR',
+          'contact.formTitle': 'Xabar qoldiring',
+          'contact.formDesc': 'Loyihangiz haqida qisqacha yozib qoldiring — xabaringiz to‘g‘ridan-to‘g‘ri boshqaruv paneliga tushadi va tez orada siz bilan bog‘lanaman.',
+          'contact.nameLabel': 'Ismingiz',
+          'contact.contactInputLabel': 'Telegram / Telefon / Email',
+          'contact.subjectLabel': 'Mavzu',
+          'contact.messageLabel': 'Xabar matni',
+          'contact.sendBtn': 'Yuborish',
+          'contact.sentOk': 'Xabaringiz muvaffaqiyatli yuborildi! Tez orada javob beraman.',
+          'footer.desc': 'Web Developer, Frontend Developer va raqamli yechimlar bo‘yicha shaxsiy portfolio.',
+          'footer.rightsSuffix': 'Barcha huquqlar himoyalangan.'
+        },
+        ru: {
+          'nav.home': 'Главная',
+          'nav.about': 'Обо мне',
+          'nav.projects': 'Проекты',
+          'nav.technologies': 'Технологии',
+          'nav.services': 'Услуги',
+          'nav.contact': 'Контакты',
+          'hero.ctaProjects': 'Смотреть проекты',
+          'hero.ctaContact': 'Связаться',
+          'about.eyebrow': 'ЛИЧНЫЙ БРЕНД',
+          'about.title': 'Обо мне',
+          'about.pillar1Title': 'Frontend',
+          'about.pillar1Desc': 'Быстрый и адаптивный UI',
+          'about.pillar2Title': 'Автоматизация',
+          'about.pillar2Desc': 'Telegram-боты и системы',
+          'about.pillar3Title': 'Цифровой сервис',
+          'about.pillar3Desc': 'Документы, таблицы и слайды',
+          'projects.eyebrow': 'ПРИМЕРЫ РАБОТ',
+          'projects.title': 'Мои проекты',
+          'projects.subtitle': 'Современные веб-сайты, боты и концепты цифровых интерфейсов, созданные для бизнеса и пользователей.',
+          'projects.liveDemo': 'Live Demo',
+          'projects.sourceCode': 'Код',
+          'projects.empty': 'Проекты пока не добавлены.',
+          'tech.eyebrow': 'ТЕХНОЛОГИЧЕСКИЙ СТЕК',
+          'tech.title': 'Технологии',
+          'tech.subtitle': 'Ключевые инструменты, которые я использую для быстрой, надёжной и эстетичной реализации проектов.',
+          'tech.vibeDesc': '— Быстрое AI-прототипирование и разработка',
+          'services.eyebrow': 'ПРОФЕССИОНАЛЬНЫЕ УСЛУГИ',
+          'services.title': 'Мои услуги',
+          'contact.eyebrow': 'КОНТАКТЫ',
+          'contact.title': 'Давайте работать вместе',
+          'contact.subtitle': 'Свяжитесь со мной напрямую через любой удобный канал для обсуждения нового проекта или сотрудничества.',
+          'contact.emailLabel': 'Электронная почта',
+          'contact.phoneLabel': 'Номер телефона',
+          'contact.formEyebrow': 'БЫСТРОЕ СООБЩЕНИЕ',
+          'contact.formTitle': 'Оставьте сообщение',
+          'contact.formDesc': 'Кратко расскажите о вашем проекте — сообщение сразу попадёт в админ-панель, и я скоро с вами свяжусь.',
+          'contact.nameLabel': 'Ваше имя',
+          'contact.contactInputLabel': 'Telegram / Телефон / Email',
+          'contact.subjectLabel': 'Тема',
+          'contact.messageLabel': 'Сообщение',
+          'contact.sendBtn': 'Отправить',
+          'contact.sentOk': 'Сообщение успешно отправлено! Я скоро свяжусь с вами.',
+          'footer.desc': 'Персональное портфолио Web Developer, Frontend Developer и специалиста по цифровым решениям.',
+          'footer.rightsSuffix': 'Все права защищены.'
+        },
+        en: {
+          'nav.home': 'Home',
+          'nav.about': 'About',
+          'nav.projects': 'Projects',
+          'nav.technologies': 'Technologies',
+          'nav.services': 'Services',
+          'nav.contact': 'Contact',
+          'hero.ctaProjects': 'View My Projects',
+          'hero.ctaContact': 'Contact Me',
+          'about.eyebrow': 'PERSONAL BRAND',
+          'about.title': 'About Me',
+          'about.pillar1Title': 'Frontend',
+          'about.pillar1Desc': 'Fast, responsive interfaces',
+          'about.pillar2Title': 'Automation',
+          'about.pillar2Desc': 'Telegram bots & workflows',
+          'about.pillar3Title': 'Digital Services',
+          'about.pillar3Desc': 'Docs, sheets & presentations',
+          'projects.eyebrow': 'SELECTED CONCEPTS',
+          'projects.title': 'My Projects',
+          'projects.subtitle': 'Modern websites, automated bots, and digital interface concepts crafted for businesses and users.',
+          'projects.liveDemo': 'Live Demo',
+          'projects.sourceCode': 'Code',
+          'projects.empty': 'No projects added yet.',
+          'tech.eyebrow': 'TECH STACK',
+          'tech.title': 'Technologies',
+          'tech.subtitle': 'Core tools and technologies I rely on to deliver fast, reliable, and visually refined digital products.',
+          'tech.vibeDesc': '— Rapid AI-assisted prototyping and development',
+          'services.eyebrow': 'WHAT I OFFER',
+          'services.title': 'My Services',
+          'contact.eyebrow': 'CONTACT',
+          'contact.title': "Let's Work Together",
+          'contact.subtitle': 'Reach out directly through any of the channels below to discuss a new project or collaboration.',
+          'contact.emailLabel': 'Email',
+          'contact.phoneLabel': 'Phone Number',
+          'contact.formEyebrow': 'QUICK MESSAGE',
+          'contact.formTitle': 'Send a Message',
+          'contact.formDesc': 'Tell me briefly about your project — your message goes straight to my admin inbox and I will reply promptly.',
+          'contact.nameLabel': 'Your Name',
+          'contact.contactInputLabel': 'Telegram / Phone / Email',
+          'contact.subjectLabel': 'Subject',
+          'contact.messageLabel': 'Message',
+          'contact.sendBtn': 'Send Message',
+          'contact.sentOk': 'Your message has been sent! I will get back to you soon.',
+          'footer.desc': 'Personal portfolio of Mirsaidbek — Web Developer, Frontend Developer, and Digital Solutions Creator.',
+          'footer.rightsSuffix': 'All rights reserved.'
+        }
+      };
+
+      function getLangText(obj, lang) {
+        if (!obj) return '';
+        if (typeof obj === 'string') return obj;
+        return obj[lang] || obj.uz || obj.en || obj.ru || '';
+      }
+
+      function renderProfile(lang) {
+        var p = data.profile;
+        var h = (p.hero && p.hero[lang]) || p.hero.uz;
+        var a = (p.about && p.about[lang]) || p.about.uz;
+        var dict = uiTranslations[lang] || uiTranslations.uz;
+
+        document.getElementById('brand-header').textContent = p.brand || 'MIRSAIDBEK';
+        document.getElementById('brand-footer').textContent = p.brand || 'MIRSAIDBEK';
+        document.getElementById('hero-role').textContent = h.role;
+        document.getElementById('hero-status').textContent = p.available ? h.status : (h.statusBusy || h.status);
+        var dot = document.getElementById('hero-status-dot');
+        if (dot) {
+          dot.className = 'w-2 h-2 rounded-full ' + (p.available ? 'bg-emerald-500 dark:bg-sapphire-glow dot-pulse' : 'bg-amber-400');
+        }
+        document.getElementById('hero-intro').textContent = h.intro;
+        document.getElementById('hero-heading').textContent = h.heading;
+        document.getElementById('hero-description').textContent = h.description;
+        document.getElementById('about-p1').textContent = a.p1;
+        document.getElementById('about-p2').textContent = a.p2;
+
+        var portraitImg = document.getElementById('hero-portrait-img');
+        if (portraitImg && p.portraitImage) {
+          portraitImg.src = p.portraitImage;
+          portraitImg.alt = (p.fullName || 'Mirsaidbek') + ' — Web Developer';
+        }
+
+        // About visual: custom image or clean Royal Sapphire workspace illustration
+        var aboutBox = document.getElementById('about-visual-container');
+        if (aboutBox) {
+          if (p.aboutImage && p.aboutImage.trim()) {
+            aboutBox.innerHTML = '<img src="' + Store.escapeHtml(p.aboutImage) + '" alt="Workspace" class="w-full h-full object-cover">';
+          } else {
+            aboutBox.innerHTML =
+              '<div class="w-full h-full p-6 flex flex-col justify-between bg-gradient-to-br from-sapphire-deep via-sapphire-mid to-sapphire-card text-sapphire-ice relative overflow-hidden">' +
+                '<div class="absolute -right-10 -top-10 w-44 h-44 rounded-full bg-sapphire-accent/25 blur-2xl"></div>' +
+                '<div class="relative flex items-center justify-between">' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="w-3 h-3 rounded-full bg-rose-400/90"></span>' +
+                    '<span class="w-3 h-3 rounded-full bg-amber-300/90"></span>' +
+                    '<span class="w-3 h-3 rounded-full bg-emerald-400/90"></span>' +
+                  '</div>' +
+                  '<span class="font-mono text-label-sm text-sapphire-glow/90">portfolio.config.js</span>' +
+                '</div>' +
+                '<pre class="relative font-mono text-xs sm:text-sm leading-relaxed text-sapphire-ice/90 overflow-hidden"><code>' +
+                  '<span class="text-sapphire-glow">const</span> developer = {\n' +
+                  '  name: <span class="text-emerald-300">\'' + Store.escapeHtml(p.fullName || 'Mirsaidbek Turgunov') + '\'</span>,\n' +
+                  '  role: <span class="text-emerald-300">\'Frontend &amp; Web Dev\'</span>,\n' +
+                  '  focus: [<span class="text-amber-200">\'UI/UX\'</span>, <span class="text-amber-200">\'Bots\'</span>, <span class="text-amber-200">\'SaaS\'</span>],\n' +
+                  '  quality: <span class="text-sky-300">100</span>,\n' +
+                  '  openToWork: <span class="text-sapphire-glow">' + (p.available ? 'true' : 'false') + '</span>\n' +
+                  '};' +
+                '</code></pre>' +
+                '<div class="relative flex items-center justify-between pt-3 border-t border-sapphire-glow/20 text-label-sm text-sapphire-ice/80">' +
+                  '<span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-sapphire-glow">verified</span>Clean Code</span>' +
+                  '<span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-sapphire-glow">bolt</span>Fast UI</span>' +
+                  '<span class="inline-flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px] text-sapphire-glow">devices</span>Responsive</span>' +
+                '</div>' +
+              '</div>';
+          }
+        }
+
+        document.getElementById('footer-rights').textContent =
+          '© ' + (data.footer.year || '2026') + ' ' + (p.brand || 'MIRSAIDBEK') + '. ' + dict['footer.rightsSuffix'];
+        document.getElementById('footer-edition').textContent = data.footer.edition || 'Royal Sapphire Edition';
+      }
+
+      function renderProjects(lang) {
+        var grid = document.getElementById('projects-grid');
+        if (!grid) return;
+        var dict = uiTranslations[lang] || uiTranslations.uz;
+        var visibleProjects = (data.projects || []).filter(function (pr) { return pr.visible !== false; });
+
+        if (!visibleProjects.length) {
+          grid.innerHTML = '<p class="col-span-full text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant py-8">' + Store.escapeHtml(dict['projects.empty']) + '</p>';
+          return;
+        }
+
+        grid.innerHTML = visibleProjects.map(function (pr, idx) {
+          var tagsHtml = (pr.tags || []).map(function (tag) {
+            return '<span class="font-label text-label-sm px-2.5 py-1 rounded-full bg-light-secondary-container/40 dark:bg-sapphire-mid/80 text-light-on-secondary-container dark:text-sapphire-ice border border-sapphire-glow/25">' + Store.escapeHtml(tag) + '</span>';
+          }).join('');
+
+          var coverHtml = pr.image && pr.image.trim()
+            ? '<div class="aspect-video w-full overflow-hidden relative bg-sapphire-mid">' +
+                '<img src="' + Store.escapeHtml(pr.image) + '" alt="' + Store.escapeHtml(pr.title) + '" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-surface-enter">' +
+              '</div>'
+            : '<div class="aspect-video w-full overflow-hidden relative flex flex-col items-center justify-center gap-2 text-white" style="background:' + Store.escapeHtml(pr.gradient || 'linear-gradient(135deg,#0b1d4d,#2563EB)') + '">' +
+                '<div class="absolute inset-0 opacity-30" style="background:radial-gradient(circle at 80% 10%,#fff6,transparent 45%)"></div>' +
+                '<span class="material-symbols-outlined relative" style="font-size:56px;width:56px;height:56px" aria-hidden="true">' + Store.escapeHtml(pr.icon || 'deployed_code') + '</span>' +
+                '<span class="relative font-headline text-title-lg tracking-tight px-3 text-center">' + Store.escapeHtml(pr.title) + '</span>' +
+              '</div>';
+
+          var liveBtn = pr.liveUrl && pr.liveUrl.trim()
+            ? '<a href="' + Store.escapeHtml(Store.safeUrl(pr.liveUrl)) + '" target="_blank" rel="noopener noreferrer" class="shine inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg font-medium hover:bg-sapphire-accent dark:hover:bg-sapphire-glow dark:hover:text-sapphire-deep transition-colors duration-state-change">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>' +
+                '<span>' + Store.escapeHtml(dict['projects.liveDemo']) + '</span>' +
+              '</a>'
+            : '';
+
+          var githubBtn = pr.githubUrl && pr.githubUrl.trim()
+            ? '<a href="' + Store.escapeHtml(Store.safeUrl(pr.githubUrl)) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-md bg-light-surface-container dark:bg-sapphire-mid/80 border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-sapphire-ice font-label text-label-lg font-medium hover:border-sapphire-glow hover:text-light-primary dark:hover:text-sapphire-glow transition-colors duration-state-change">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>' +
+                '<span>' + Store.escapeHtml(dict['projects.sourceCode']) + '</span>' +
+              '</a>'
+            : '';
+
+          return (
+            '<article class="st-item tilt-card group h-full min-w-0 flex flex-col justify-between rounded-lg overflow-hidden bg-light-surface dark:bg-sapphire-card/60 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-sapphire-glow/75 hover:-translate-y-1 shadow-xl shadow-sapphire-deep/25 transition-all duration-card-hover ease-card-hover" style="--st-delay:' + ((idx % 3) * 100) + 'ms">' +
+              '<div>' +
+                coverHtml +
+                '<div class="p-gutter-lg flex flex-col gap-gutter-sm">' +
+                  '<h3 class="font-headline text-title-lg text-light-on-surface dark:text-sapphire-ice">' + Store.escapeHtml(pr.title) + '</h3>' +
+                  '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">' + Store.escapeHtml(getLangText(pr.desc, lang)) + '</p>' +
+                  '<div class="flex flex-wrap gap-gutter-xs pt-gutter-xs">' + tagsHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex flex-wrap items-center gap-gutter-sm border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50">' +
+                liveBtn + githubBtn +
+              '</footer>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderTechnologies() {
+        var track = document.getElementById('tech-marquee-track');
+        if (!track) return;
+        var techs = data.technologies || [];
+        if (!techs.length) return;
+
+        function buildHalf(isClone) {
+          var cards = techs.map(function (t) {
+            var iconHtml = Store.TECH_SVGS[t.name]
+              ? Store.TECH_SVGS[t.name]
+              : '<span class="material-symbols-outlined text-title-lg text-light-primary dark:text-sapphire-glow" aria-hidden="true">' + Store.escapeHtml(t.icon || 'code') + '</span>';
+            return (
+              '<div class="flex items-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-light-surface-container dark:bg-sapphire-mid border border-light-outline-variant dark:border-dark-outline-variant hover:border-sapphire-glow hover:scale-105 hover:-translate-y-0.5 transition-all duration-card-hover ease-card-hover">' +
+                iconHtml +
+                '<span class="font-title text-title-md text-light-on-surface dark:text-sapphire-ice whitespace-nowrap">' + Store.escapeHtml(t.name) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+          return '<div class="flex items-center gap-gutter-md pr-gutter-md"' + (isClone ? ' aria-hidden="true"' : '') + '>' + cards + '</div>';
+        }
+
+        track.innerHTML = buildHalf(false) + buildHalf(true);
+      }
+
+      function renderServices(lang) {
+        var grid = document.getElementById('services-grid');
+        if (!grid) return;
+        var list = data.services || [];
+
+        grid.innerHTML = list.map(function (s, idx) {
+          return (
+            '<article class="st-item tilt-card group h-full min-w-0 flex flex-col justify-between gap-gutter-md p-gutter-md sm:p-gutter-lg rounded-lg bg-light-surface dark:bg-sapphire-card/60 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-sapphire-glow/70 hover:-translate-y-1 shadow-lg shadow-sapphire-deep/20 transition-all duration-card-hover ease-card-hover" style="--st-delay:' + ((idx % 3) * 100) + 'ms">' +
+              '<div class="flex flex-col gap-gutter-md">' +
+                '<div class="flex items-center justify-between">' +
+                  '<div class="icon-bob w-12 h-12 rounded-md bg-light-primary-container/15 dark:bg-sapphire-accent/20 border border-sapphire-glow/30 flex items-center justify-center text-light-primary dark:text-sapphire-glow group-hover:scale-110 group-hover:border-sapphire-glow/60 transition-all duration-card-hover ease-card-hover" style="--bob-delay:' + (-(idx % 6) * 0.5) + 's">' +
+                    '<span class="material-symbols-outlined" aria-hidden="true">' + Store.escapeHtml(s.icon || 'star') + '</span>' +
+                  '</div>' +
+                  '<span class="font-label text-label-sm text-light-on-surface-variant dark:text-sapphire-ice">' + Store.escapeHtml(s.badge || '') + '</span>' +
+                '</div>' +
+                '<h3 class="font-headline text-title-md text-light-on-surface dark:text-sapphire-ice">' + Store.escapeHtml(getLangText(s.title, lang)) + '</h3>' +
+                '<p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">' + Store.escapeHtml(getLangText(s.desc, lang)) + '</p>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderContacts(lang) {
+        var grid = document.getElementById('contacts-grid');
+        var footerSocials = document.getElementById('footer-socials');
+        var c = data.contacts || {};
+        var dict = uiTranslations[lang] || uiTranslations.uz;
+
+        var items = [
+          { key: 'telegram', title: 'Telegram', icon: 'send', external: true, breakAll: false },
+          { key: 'instagram', title: 'Instagram', icon: 'photo_camera', external: true, breakAll: false },
+          { key: 'email', title: dict['contact.emailLabel'], icon: 'mail', external: false, breakAll: true },
+          { key: 'whatsapp', title: 'WhatsApp', icon: 'chat', external: true, breakAll: false },
+          { key: 'phone', title: dict['contact.phoneLabel'], icon: 'call', external: false, breakAll: false },
+          { key: 'github', title: 'GitHub', icon: 'code', external: true, breakAll: false }
+        ].filter(function (item) {
+          return c[item.key] && c[item.key].label && c[item.key].url;
+        });
+
+        if (grid) {
+          grid.innerHTML = items.map(function (item, idx) {
+            var info = c[item.key];
+            var targetAttr = item.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+            return (
+              '<a href="' + Store.escapeHtml(Store.safeUrl(info.url)) + '"' + targetAttr + ' class="st-item group flex items-center justify-between gap-gutter-md p-gutter-md sm:p-gutter-lg min-w-0 rounded-lg bg-light-surface-container dark:bg-sapphire-card/60 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-sapphire-glow hover:-translate-y-1 transition-all duration-card-hover ease-card-hover" style="--st-delay:' + ((idx % 3) * 90) + 'ms">' +
+                '<div class="flex items-center gap-gutter-md min-w-0">' +
+                  '<div class="icon-bob shrink-0 w-12 h-12 rounded-md bg-light-primary-container/15 dark:bg-sapphire-accent/20 border border-sapphire-glow/30 flex items-center justify-center text-light-primary dark:text-sapphire-glow group-hover:scale-110 group-hover:border-sapphire-glow/60 transition-all duration-card-hover ease-card-hover" style="--bob-delay:' + (-(idx % 6) * 0.5) + 's">' +
+                    '<span class="material-symbols-outlined" aria-hidden="true">' + item.icon + '</span>' +
+                  '</div>' +
+                  '<div class="min-w-0">' +
+                    '<h3 class="font-title text-title-md text-light-on-surface dark:text-sapphire-ice">' + Store.escapeHtml(item.title) + '</h3>' +
+                    '<p class="font-label text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ' + (item.breakAll ? 'break-all' : 'truncate') + '">' + Store.escapeHtml(info.label) + '</p>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="shrink-0 material-symbols-outlined text-light-outline dark:text-dark-outline group-hover:text-sapphire-glow group-hover:translate-x-1 transition-all duration-state-change" aria-hidden="true">arrow_outward</span>' +
+              '</a>'
+            );
+          }).join('');
+        }
+
+        if (footerSocials) {
+          var socials = [
+            { key: 'telegram', label: 'Telegram', icon: 'send' },
+            { key: 'instagram', label: 'Instagram', icon: 'photo_camera' },
+            { key: 'github', label: 'GitHub', icon: 'code' }
+          ].filter(function (s) { return c[s.key] && c[s.key].url; });
+
+          footerSocials.innerHTML = socials.map(function (s) {
+            return '<a href="' + Store.escapeHtml(Store.safeUrl(c[s.key].url)) + '" target="_blank" rel="noopener noreferrer" aria-label="' + s.label + '" class="w-10 h-10 rounded-md bg-light-surface-container dark:bg-sapphire-card/70 border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface dark:text-sapphire-ice hover:border-sapphire-glow hover:text-sapphire-glow transition-colors"><span class="material-symbols-outlined text-title-md">' + s.icon + '</span></a>';
+          }).join('');
+        }
+      }
+
+      function bindTiltCards() {
+        if (prefersReducedMotion || !hasFinePointer) return;
+        document.querySelectorAll('.tilt-card').forEach(function (card) {
+          if (card.dataset.tiltBound) return;
+          card.dataset.tiltBound = '1';
+          card.addEventListener('pointermove', function (e) {
+            var r = card.getBoundingClientRect();
+            var x = (e.clientX - r.left) / r.width - 0.5;
+            var y = (e.clientY - r.top) / r.height - 0.5;
+            card.classList.remove('tilt-reset');
+            card.classList.add('tilting');
+            card.style.transform = 'perspective(900px) rotateX(' + (-y * 6).toFixed(2) + 'deg) rotateY(' + (x * 8).toFixed(2) + 'deg) translateY(-4px)';
+          });
+          card.addEventListener('pointerleave', function () {
+            card.classList.remove('tilting');
+            card.classList.add('tilt-reset');
+            card.style.transform = '';
+          });
+        });
+      }
+
+      function initScrollAnimations() {
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+        var stIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              e.target.classList.add('st-in');
+              stIO.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+
+        document.querySelectorAll('.st-item').forEach(function (el) {
+          if (el.getBoundingClientRect().top > window.innerHeight * 0.96) {
+            el.classList.add('st-pending');
+            stIO.observe(el);
+          }
+        });
+
+        var tlIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              e.target.classList.add('tl-in');
+              tlIO.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.title-line').forEach(function (h) {
+          tlIO.observe(h);
+        });
+      }
+
+      function renderAll(lang) {
+        currentLang = lang;
+        var dict = uiTranslations[lang] || uiTranslations.uz;
+        document.documentElement.setAttribute('lang', lang);
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        renderProfile(lang);
+        renderProjects(lang);
+        renderTechnologies();
+        renderServices(lang);
+        renderContacts(lang);
+        bindTiltCards();
+
+        document.querySelectorAll('.lang-btn').forEach(function (btn) {
+          var isActive = btn.getAttribute('data-lang-btn') === lang;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          btn.className = isActive
+            ? 'lang-btn px-2.5 py-1 rounded-full font-label text-label-sm transition-all duration-state-change active:scale-95 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+            : 'lang-btn px-2.5 py-1 rounded-full font-label text-label-sm transition-all duration-state-change active:scale-95 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-sapphire-ice';
+        });
+
+        try { localStorage.setItem('mirsaidbek_lang', lang); } catch (e) {}
+      }
+
+      // Theme handling
+      var htmlEl = document.documentElement;
+      var themeToggle = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
+
+      function applyTheme(isDark, animate) {
+        if (isDark) {
+          htmlEl.classList.add('dark');
+          themeIcon.textContent = 'light_mode';
+        } else {
+          htmlEl.classList.remove('dark');
+          themeIcon.textContent = 'dark_mode';
+        }
+        if (animate && !prefersReducedMotion) {
+          themeIcon.classList.add('rotate-180');
+          window.setTimeout(function () { themeIcon.classList.remove('rotate-180'); }, 300);
+        }
+        try { localStorage.setItem('mirsaidbek_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+
+      themeToggle.addEventListener('click', function () {
+        applyTheme(!htmlEl.classList.contains('dark'), true);
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          renderAll(btn.getAttribute('data-lang-btn'));
+        });
+      });
+
+      // Mobile menu
+      var mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenuIcon = document.getElementById('mobile-menu-icon');
+      var mobileNav = document.getElementById('mobile-nav');
+      mobileMenuBtn.addEventListener('click', function () {
+        var isHidden = mobileNav.classList.toggle('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+        mobileMenuIcon.textContent = isHidden ? 'menu' : 'close';
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileNav.classList.add('hidden');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          mobileMenuIcon.textContent = 'menu';
+        });
+      });
+
+      // Contact form submission -> Admin Panel Inbox
+      var contactForm = document.getElementById('contact-form');
+      var feedbackEl = document.getElementById('cf-feedback');
+      if (contactForm) {
+        contactForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var formData = new FormData(contactForm);
+          Store.addMessage({
+            name: formData.get('name'),
+            contact: formData.get('contact'),
+            subject: formData.get('subject') || 'Portfolio murojaati',
+            text: formData.get('text')
+          });
+          contactForm.reset();
+          if (feedbackEl) {
+            feedbackEl.textContent = (uiTranslations[currentLang] || uiTranslations.uz)['contact.sentOk'];
+            window.setTimeout(function () { feedbackEl.textContent = ''; }, 5000);
+          }
+        });
+      }
+
+      // Scroll progress, sticky header shadow, back-to-top
+      var siteHeader = document.getElementById('site-header');
+      var backToTopBtn = document.getElementById('back-to-top');
+      var progressBar = document.getElementById('scroll-progress');
+
+      function onScroll() {
+        var y = window.scrollY;
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        if (progressBar) progressBar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, y / h) : 0) + ')';
+        siteHeader.classList.toggle('shadow-xl', y > 24);
+        siteHeader.classList.toggle('shadow-sapphire-deep/35', y > 24);
+        if (y > 360) {
+          backToTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+        } else {
+          backToTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        }
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      onScroll();
+
+      backToTopBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Hero spotlight & portrait parallax
+      var heroSection = document.getElementById('home');
+      var heroSpotlight = document.getElementById('hero-spotlight');
+      var portraitWrap = document.getElementById('hero-portrait-wrap');
+
+      if (!prefersReducedMotion && heroSection) {
+        var rafId = null;
+        heroSection.addEventListener('pointermove', function (e) {
+          if (e.pointerType !== 'mouse') return;
+          var r = heroSection.getBoundingClientRect();
+          var x = e.clientX - r.left;
+          var y = e.clientY - r.top;
+          if (rafId) window.cancelAnimationFrame(rafId);
+          rafId = window.requestAnimationFrame(function () {
+            if (heroSpotlight) {
+              heroSpotlight.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
+              heroSpotlight.style.opacity = '1';
+            }
+            if (hasFinePointer && portraitWrap) {
+              var nx = x / r.width - 0.5;
+              var ny = y / r.height - 0.5;
+              portraitWrap.style.transform = 'translate3d(' + (nx * -14).toFixed(1) + 'px,' + (ny * -10).toFixed(1) + 'px,0)';
+            }
+          });
+        }, { passive: true });
+        heroSection.addEventListener('pointerleave', function () {
+          if (heroSpotlight) heroSpotlight.style.opacity = '0';
+          if (portraitWrap) portraitWrap.style.transform = '';
+        });
+      }
+
+      // Active navigation section highlight
+      if ('IntersectionObserver' in window) {
+        var navMap = {};
+        document.querySelectorAll('nav[aria-label="Primary Navigation"] .nav-link').forEach(function (a) {
+          navMap[a.getAttribute('href')] = a;
+        });
+        var secIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            Object.keys(navMap).forEach(function (k) { navMap[k].classList.remove('is-active'); });
+            var activeLink = navMap['#' + e.target.id];
+            if (activeLink) activeLink.classList.add('is-active');
+          });
+        }, { rootMargin: '-40% 0px -50% 0px' });
+        ['home', 'about', 'projects', 'technologies', 'services', 'contact'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) secIO.observe(el);
+        });
+      }
+
+      // Keyboard shortcut: Ctrl+Shift+A opens Admin Panel
+      window.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+          window.location.href = 'admin.html';
+        }
+      });
+
+      // Live sync if Admin Panel saves changes in another tab
+      window.addEventListener('storage', function (e) {
+        if (e.key === 'mirsaidbek_portfolio_data_v1') {
+          data = Store.getData();
+          renderAll(currentLang);
+        }
+      });
+
+      // Initialize saved preferences and render
+      var savedLang = 'uz';
+      try {
+        var l = localStorage.getItem('mirsaidbek_lang');
+        if (l && uiTranslations[l]) savedLang = l;
+        var savedTheme = localStorage.getItem('mirsaidbek_theme');
+        if (savedTheme === 'light') applyTheme(false, false);
+      } catch (e) {}
+
+      renderAll(savedLang);
+      initScrollAnimations();
+    })();
+  </script>
+</body>
+</html>

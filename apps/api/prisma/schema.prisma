@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+enum TechIconType {
+  lucide
+  svg
+  image
+}
+
+enum ContactType {
+  telegram
+  instagram
+  linkedin
+  phone
+  github
+  email
+  custom
+}
+
+enum ThemeMode {
+  light
+  dark
+}
+
+// 1. AdminUser
+model AdminUser {
+  id                 String   @id @default(cuid())
+  username           String   @unique
+  passwordHash       String
+  mustChangePassword Boolean  @default(true)
+  name               String   @default("Admin")
+  refreshTokenHash   String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+// 2. Profile
+model Profile {
+  id              String   @id @default("main")
+  brandName       String   @default("MIRSAIDBEK")
+  logoUrl         String?
+  fullName        String   @default("Mirsaidbek Turgunov")
+  isAvailable     Boolean  @default(true)
+  portraitUrl     String?
+  cvUrl           String?
+  role            Json     // { uz, ru, en }
+  statusOpen      Json     // { uz, ru, en }
+  statusBusy      Json     // { uz, ru, en }
+  heroIntro       Json     // { uz, ru, en }
+  heroHeading     Json     // { uz, ru, en }
+  heroDescription Json     // { uz, ru, en }
+  vibeBadgeTitle  String   @default("Vibe Coding")
+  vibeBadgeDesc   Json     // { uz, ru, en }
+  updatedAt       DateTime @updatedAt
+}
+
+// 3. Technology
+model Technology {
+  id        String       @id @default(cuid())
+  name      String
+  iconType  TechIconType @default(lucide)
+  iconValue String
+  category  String?
+  isVisible Boolean      @default(true)
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([isVisible, sortOrder])
+}
+
+// 4. Experience (Ish joyim)
+model Experience {
+  id             String   @id @default(cuid())
+  company        String
+  companyLogoUrl String?
+  role           Json     // { uz, ru, en }
+  description    Json     // { uz, ru, en }
+  startDate      String
+  endDate        String?
+  isCurrent      Boolean  @default(false)
+  tags           String[] @default([])
+  isVisible      Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isVisible, sortOrder])
+}
+
+// 5. Project (Loyihalarim)
+model Project {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       Json     // { uz, ru, en }
+  description Json     // { uz, ru, en }
+  imageUrl    String?
+  gradient    String?
+  tags        String[] @default([])
+  liveUrl     String?
+  githubUrl   String?
+  viewsCount  Int      @default(0)
+  isFeatured  Boolean  @default(false)
+  isVisible   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isVisible, sortOrder])
+}
+
+// 6. Service (Xizmatlarim)
+model Service {
+  id          String   @id @default(cuid())
+  icon        String   @default("code")
+  badge       String?
+  title       Json     // { uz, ru, en }
+  description Json     // { uz, ru, en }
+  isVisible   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isVisible, sortOrder])
+}
+
+// 7. ContactChannel (Kontaktlar & Footer)
+model ContactChannel {
+  id            String      @id @default(cuid())
+  type          ContactType @default(custom)
+  label         String
+  url           String
+  icon          String      @default("link")
+  showInContact Boolean     @default(true)
+  showInFooter  Boolean     @default(true)
+  isVisible     Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([isVisible, sortOrder])
+}
+
+// 8. Message (Arizalar Inbox)
+model Message {
+  id                String        @id @default(cuid())
+  name              String
+  contact           String
+  subject           String?
+  body              String
+  status            MessageStatus @default(NEW)
+  telegramSent      Boolean       @default(false)
+  emailSent         Boolean       @default(false)
+  notificationError String?
+  ipAddress         String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// 9. UiTranslation (3 tilli barcha UI matnlar)
+model UiTranslation {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json     // { uz, ru, en }
+  group     String   @default("general")
+  updatedAt DateTime @updatedAt
+
+  @@index([group])
+}
+
+// 10. SectionConfig (Bo'limlar tartibi va ko'rinishi)
+model SectionConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique // hero | technologies | experience | projects | services | contact
+  isVisible Boolean  @default(true)
+  sortOrder Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+// 11. ThemeConfig (Light & Dark CSS Variables)
+model ThemeConfig {
+  id        String    @id @default(cuid())
+  mode      ThemeMode @unique
+  variables Json
+  updatedAt DateTime  @updatedAt
+}
+
+// 12. SiteSettings (Faqat public-safe SEO va sayt sozlamalari)
+model SiteSettings {
+  id              String   @id @default("main")
+  seoTitle        Json     // { uz, ru, en }
+  seoDescription  Json     // { uz, ru, en }
+  ogImageUrl      String?
+  faviconUrl      String?
+  footerYear      String   @default("2026")
+  footerEdition   String   @default("Royal Sapphire Edition")
+  techSliderSpeed Int      @default(36)
+  updatedAt       DateTime @updatedAt
+}
+
+// 13. IntegrationSecret (AES-256-GCM shifrlangan maxfiy kalitlar — hech qachon public API ga chiqmaydi)
+model IntegrationSecret {
+  id             String   @id @default(cuid())
+  key            String   @unique // TELEGRAM_BOT_TOKEN | TELEGRAM_CHAT_ID | SMTP_HOST | SMTP_PORT | SMTP_USER | SMTP_PASS | NOTIFICATION_EMAIL
+  encryptedValue String
+  updatedAt      DateTime @updatedAt
+}
+
+// 14. DailyStats (Bot-filtrlangan kunlik yig'ma statistika — Supabase 500MB limitini tejaydi)
+model DailyStats {
+  id            String   @id @default(cuid())
+  date          String   @unique // YYYY-MM-DD
+  pageViews     Int      @default(0)
+  projectClicks Int      @default(0)
+  cvDownloads   Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+// 15. MediaAsset (Supabase Storage Media kutubxonasi)
+model MediaAsset {
+  id          String   @id @default(cuid())
+  fileName    String
+  storagePath String   @unique
+  url         String
+  mimeType    String
+  sizeBytes   Int
+  width       Int?
+  height      Int?
+  createdAt   DateTime @default(now())
+}

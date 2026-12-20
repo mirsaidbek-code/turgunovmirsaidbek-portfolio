@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/*
+ * STRICT CSS VARIABLE ISOLATION:
+ * Public portfolio uses --site-* variables (customizable via Admin Panel).
+ * Admin Panel uses --admin-* variables (completely isolated so public theme edits can NEVER break /admin).
+ */
+:root,
+[data-site-theme="light"] {
+  --site-bg-primary: #FBF8FF;
+  --site-bg-secondary: #F3F2FF;
+  --site-bg-card: #FFFFFF;
+  --site-bg-card-hover: #ECECFF;
+  --site-text-primary: #091747;
+  --site-text-secondary: #424754;
+  --site-text-muted: #727785;
+  --site-accent-primary: #0058BE;
+  --site-accent-secondary: #2170E4;
+  --site-accent-glow: #789DFE;
+  --site-on-accent: #FFFFFF;
+  --site-border-default: #C2C6D6;
+  --site-border-hover: #2170E4;
+}
+
+[data-site-theme="dark"] {
+  --site-bg-primary: #091747;
+  --site-bg-secondary: #0B1D5C;
+  --site-bg-card: #1746A2;
+  --site-bg-card-hover: #0D2C8E;
+  --site-text-primary: #E6F0FF;
+  --site-text-secondary: #B8C4FD;
+  --site-text-muted: #7DB2FF;
+  --site-accent-primary: #3B82F6;
+  --site-accent-secondary: #7DB2FF;
+  --site-accent-glow: #7DB2FF;
+  --site-on-accent: #FFFFFF;
+  --site-border-default: #2A4699;
+  --site-border-hover: #7DB2FF;
+}
+
+/* Isolated Admin Panel Tokens */
+[data-admin-theme="light"] {
+  --admin-bg: #F8FAFC;
+  --admin-surface: #FFFFFF;
+  --admin-surface-alt: #F1F5F9;
+  --admin-text: #0F172A;
+  --admin-text-muted: #475569;
+  --admin-border: #CBD5E1;
+  --admin-accent: #2563EB;
+  --admin-on-accent: #FFFFFF;
+  --admin-danger: #DC2626;
+  --admin-success: #16A34A;
+  --admin-warning: #D97706;
+}
+
+[data-admin-theme="dark"] {
+  --admin-bg: #0B1120;
+  --admin-surface: #111827;
+  --admin-surface-alt: #1E293B;
+  --admin-text: #F8FAFC;
+  --admin-text-muted: #94A3B8;
+  --admin-border: #334155;
+  --admin-accent: #3B82F6;
+  --admin-on-accent: #FFFFFF;
+  --admin-danger: #EF4444;
+  --admin-success: #22C55E;
+  --admin-warning: #F59E0B;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes techMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.tech-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: techMarquee var(--marquee-duration, 36s) linear infinite;
+}
+
+.tech-marquee-wrapper:hover .tech-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .tech-marquee-track {
+    animation: none !important;
+  }
+}
