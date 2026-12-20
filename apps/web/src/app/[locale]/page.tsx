@@ -3,6 +3,8 @@ import { isValidLocale } from '@portfolio/shared';
 import { getPublicPortfolio } from '@/lib/api';
 import { PortfolioShell } from '@/components/public/PortfolioShell';
 
+export const dynamic = 'force-dynamic';
+
 export default async function LocalePortfolioPage({
   params,
 }: {

@@ -1,44 +1,34 @@
 import * as crypto from 'crypto';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import {
   DEFAULT_DARK_THEME,
   DEFAULT_LIGHT_THEME,
-  type MessageDto,
+  type ContactChannelDto,
+  type ExperienceDto,
   type MediaAssetDto,
-  type PublicPortfolioResponse,
+  type MessageDto,
+  type ProfileDto,
+  type ProjectDto,
+  type SectionConfigDto,
+  type ServiceDto,
+  type TechnologyDto,
 } from '@portfolio/shared';
-import { FALLBACK_PORTFOLIO } from '@/lib/fallback-data';
+import { getPublicPortfolio } from '@/lib/api';
+import { isSupabaseConfigured, sbRest, sbStorageDelete, sbStorageUpload } from '@/lib/supabase-rest';
 
-const TOKEN_SECRET = process.env.JWT_SECRET || 'portfolio-vercel-fallback-secret-key';
+const TOKEN_SECRET = process.env.JWT_SECRET || 'portfolio-vercel-session-secret-key';
 const COOKIE_NAME = 'access_token';
 
-interface InMemoryState {
-  adminPassword: string;
-  mustChangePassword: boolean;
-  portfolio: PublicPortfolioResponse;
-  messages: MessageDto[];
-  media: MediaAssetDto[];
-  dailyViews: number;
-  projectClicks: number;
-  cvDownloads: number;
-}
-
-const globalForState = globalThis as unknown as { __portfolioFallbackState?: InMemoryState };
-
-function getState(): InMemoryState {
-  if (!globalForState.__portfolioFallbackState) {
-    globalForState.__portfolioFallbackState = {
-      adminPassword: process.env.ADMIN_INITIAL_PASSWORD || 'Iphone2027',
-      mustChangePassword: false,
-      portfolio: JSON.parse(JSON.stringify(FALLBACK_PORTFOLIO)) as PublicPortfolioResponse,
-      messages: [],
-      media: [],
-      dailyViews: 1,
-      projectClicks: 0,
-      cvDownloads: 0,
-    };
+function revalidateAllPublic() {
+  try {
+    revalidateTag('portfolio');
+    revalidatePath('/uz');
+    revalidatePath('/ru');
+    revalidatePath('/en');
+  } catch {
+    // ignore outside request context
   }
-  return globalForState.__portfolioFallbackState;
 }
 
 function signToken(username: string): string {
@@ -85,14 +75,9 @@ async function proxyToBackend(req: NextRequest, apiBase: string, subpath: string
   const resHeaders = new Headers();
   const upstreamType = upstream.headers.get('content-type');
   if (upstreamType) resHeaders.set('content-type', upstreamType);
-
   const setCookies =
-    typeof upstream.headers.getSetCookie === 'function'
-      ? upstream.headers.getSetCookie()
-      : [];
-  for (const c of setCookies) {
-    resHeaders.append('set-cookie', c);
-  }
+    typeof upstream.headers.getSetCookie === 'function' ? upstream.headers.getSetCookie() : [];
+  for (const c of setCookies) resHeaders.append('set-cookie', c);
 
   return new NextResponse(await upstream.arrayBuffer(), {
     status: upstream.status,
@@ -107,453 +92,448 @@ async function handleRequest(
   const { path } = await context.params;
   const subpath = (path || []).join('/');
 
-  // If real NestJS backend URL is configured, proxy transparently to it
+  // 1. If Render NestJS backend is configured, proxy directly to it
   const apiBase = process.env.API_INTERNAL_URL?.trim().replace(/\/$/, '');
   if (apiBase && !apiBase.includes('localhost:4000')) {
     return proxyToBackend(req, apiBase, subpath);
   }
 
-  const state = getState();
+  // 2. Otherwise use Supabase PostgreSQL + Storage directly
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { message: 'Supabase ulanmagan (Vercel Environment Variables ga SUPABASE_URL va SUPABASE_SERVICE_ROLE_KEY qo‘shing)' },
+      { status: 503 },
+    );
+  }
+
   const method = req.method.toUpperCase();
+  const now = new Date().toISOString();
 
-  // --- HEALTH ---
-  if (subpath === 'health' && method === 'GET') {
-    return NextResponse.json({
-      status: 'ok',
-      mode: 'vercel-fallback',
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-  // --- PUBLIC ---
-  if (subpath === 'public/portfolio' && method === 'GET') {
-    return NextResponse.json(state.portfolio);
-  }
-
-  if (subpath === 'public/analytics' && method === 'POST') {
-    const body = await req.json().catch(() => ({}));
-    if (body.type === 'PAGE_VIEW') state.dailyViews += 1;
-    if (body.type === 'PROJECT_CLICK') state.projectClicks += 1;
-    if (body.type === 'CV_DOWNLOAD') state.cvDownloads += 1;
-    return NextResponse.json({ recorded: true });
-  }
-
-  if (subpath === 'public/messages' && method === 'POST') {
-    const body = await req.json().catch(() => ({}));
-    if (body.website) {
-      return NextResponse.json({ message: 'Spam detected' }, { status: 400 });
-    }
-    const msg: MessageDto = {
-      id: `m-${Date.now()}`,
-      name: String(body.name || '').trim(),
-      contact: String(body.contact || '').trim(),
-      subject: body.subject ? String(body.subject).trim() : null,
-      body: String(body.body || '').trim(),
-      status: 'NEW',
-      telegramSent: false,
-      emailSent: false,
-      notificationError: 'Render + Supabase backend ulanmagan (demo rejim)',
-      createdAt: new Date().toISOString(),
-    };
-    state.messages.unshift(msg);
-    return NextResponse.json({ id: msg.id, status: msg.status, createdAt: msg.createdAt }, { status: 201 });
-  }
-
-  // --- AUTH ---
-  if (subpath === 'auth/login' && method === 'POST') {
-    const body = await req.json().catch(() => ({}));
-    const username = String(body.username || '').trim();
-    const password = String(body.password || '');
-
-    if (username !== 'admin' || password !== state.adminPassword) {
-      return NextResponse.json({ message: 'Login yoki parol noto‘g‘ri' }, { status: 401 });
+  try {
+    // --- HEALTH ---
+    if (subpath === 'health' && method === 'GET') {
+      await sbRest('Profile', { query: 'select=id&limit=1' });
+      return NextResponse.json({ status: 'ok', db: 'supabase-connected', timestamp: now });
     }
 
-    const token = signToken(username);
-    const res = NextResponse.json({
-      user: {
-        id: 'admin-1',
-        username: 'admin',
-        name: 'Mirsaidbek Admin',
-        mustChangePassword: state.mustChangePassword,
-      },
-    });
-    res.cookies.set(COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 7 * 24 * 60 * 60,
-    });
-    return res;
-  }
-
-  if (subpath === 'auth/logout' && method === 'POST') {
-    const res = NextResponse.json({ ok: true });
-    res.cookies.delete(COOKIE_NAME);
-    return res;
-  }
-
-  // Protected Auth + Admin routes
-  const user = verifyToken(req.cookies.get(COOKIE_NAME)?.value);
-  if (!user) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-  }
-
-  if (subpath === 'auth/me' && method === 'GET') {
-    return NextResponse.json({
-      id: user.sub,
-      username: user.username,
-      name: 'Mirsaidbek Admin',
-      mustChangePassword: state.mustChangePassword,
-    });
-  }
-
-  if ((subpath === 'auth/change-password' || subpath === 'auth/password') && method === 'PATCH') {
-    const body = await req.json().catch(() => ({}));
-    if (body.currentPassword !== state.adminPassword) {
-      return NextResponse.json({ message: 'Joriy parol noto‘g‘ri' }, { status: 400 });
+    // --- PUBLIC ---
+    if (subpath === 'public/portfolio' && method === 'GET') {
+      return NextResponse.json(await getPublicPortfolio());
     }
-    state.adminPassword = String(body.newPassword);
-    state.mustChangePassword = false;
-    return NextResponse.json({ ok: true, mustChangePassword: false });
-  }
 
-  // --- ADMIN ANALYTICS ---
-  if (subpath === 'admin/analytics/summary' && method === 'GET') {
-    const today = new Date().toISOString().slice(0, 10);
-    return NextResponse.json({
-      totalViews: state.dailyViews,
-      totalProjectClicks: state.projectClicks,
-      totalCvDownloads: state.cvDownloads,
-      unreadMessages: state.messages.filter((m) => m.status === 'NEW').length,
-      totalProjects: state.portfolio.projects.length,
-      daily: [
-        {
-          date: today,
-          pageViews: state.dailyViews,
-          projectClicks: state.projectClicks,
-          cvDownloads: state.cvDownloads,
+    if (subpath === 'public/analytics' && method === 'POST') {
+      const ua = req.headers.get('user-agent') || '';
+      if (/bot|crawler|spider|curl|wget|lighthouse/i.test(ua)) {
+        return NextResponse.json({ recorded: false });
+      }
+      const body = await req.json().catch(() => ({}));
+      const today = now.slice(0, 10);
+      const existing = await sbRest<Array<{ id: string; pageViews: number; projectClicks: number; cvDownloads: number }>>(
+        'DailyStats',
+        { query: `date=eq.${today}&limit=1` },
+      );
+      if (existing?.[0]) {
+        const row = existing[0];
+        await sbRest('DailyStats', {
+          method: 'PATCH',
+          query: `id=eq.${row.id}`,
+          body: {
+            pageViews: row.pageViews + (body.type === 'PAGE_VIEW' ? 1 : 0),
+            projectClicks: row.projectClicks + (body.type === 'PROJECT_CLICK' ? 1 : 0),
+            cvDownloads: row.cvDownloads + (body.type === 'CV_DOWNLOAD' ? 1 : 0),
+            updatedAt: now,
+          },
+        });
+      } else {
+        await sbRest('DailyStats', {
+          method: 'POST',
+          body: {
+            id: crypto.randomUUID(),
+            date: today,
+            pageViews: body.type === 'PAGE_VIEW' ? 1 : 0,
+            projectClicks: body.type === 'PROJECT_CLICK' ? 1 : 0,
+            cvDownloads: body.type === 'CV_DOWNLOAD' ? 1 : 0,
+            updatedAt: now,
+          },
+        });
+      }
+      return NextResponse.json({ recorded: true });
+    }
+
+    if (subpath === 'public/messages' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      if (body.website) return NextResponse.json({ message: 'Spam detected' }, { status: 400 });
+      const created = await sbRest<MessageDto[]>('Message', {
+        method: 'POST',
+        prefer: 'return=representation',
+        body: {
+          id: crypto.randomUUID(),
+          name: String(body.name || '').trim(),
+          contact: String(body.contact || '').trim(),
+          subject: body.subject ? String(body.subject).trim() : null,
+          body: String(body.body || '').trim(),
+          status: 'NEW',
+          telegramSent: false,
+          emailSent: false,
+          createdAt: now,
+          updatedAt: now,
         },
-      ],
-      recentMessages: state.messages.slice(0, 5),
-    });
-  }
+      });
+      return NextResponse.json(created[0], { status: 201 });
+    }
 
-  // --- ADMIN PROFILE ---
-  if (subpath === 'admin/profile') {
-    if (method === 'GET') return NextResponse.json(state.portfolio.profile);
-    if (method === 'PUT') {
-      const body = await req.json();
-      state.portfolio.profile = { ...state.portfolio.profile, ...body };
-      return NextResponse.json(state.portfolio.profile);
-    }
-  }
+    // --- AUTH ---
+    if (subpath === 'auth/login' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      const username = String(body.username || '').trim();
+      const password = String(body.password || '');
+      const expectedPassword = process.env.ADMIN_INITIAL_PASSWORD || 'Iphone2027';
 
-  // --- ADMIN TECHNOLOGIES ---
-  if (subpath === 'admin/technologies') {
-    if (method === 'GET') return NextResponse.json(state.portfolio.technologies);
-    if (method === 'POST') {
-      const body = await req.json();
-      const created = {
-        id: `tech-${Date.now()}`,
-        isVisible: true,
-        sortOrder: state.portfolio.technologies.length,
-        category: null,
-        ...body,
-      };
-      state.portfolio.technologies.push(created);
-      return NextResponse.json(created, { status: 201 });
-    }
-  }
-  if (subpath === 'admin/technologies/reorder' && method === 'PATCH') {
-    const { items } = await req.json();
-    const order = new Map<string, number>(items.map((i: { id: string; sortOrder: number }) => [i.id, i.sortOrder]));
-    state.portfolio.technologies.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    return NextResponse.json({ ok: true });
-  }
-  if (subpath.startsWith('admin/technologies/')) {
-    const id = subpath.split('/')[2];
-    if (method === 'PATCH') {
-      const body = await req.json();
-      state.portfolio.technologies = state.portfolio.technologies.map((x) =>
-        x.id === id ? { ...x, ...body } : x,
-      );
-      return NextResponse.json({ ok: true });
-    }
-    if (method === 'DELETE') {
-      state.portfolio.technologies = state.portfolio.technologies.filter((x) => x.id !== id);
-      return NextResponse.json({ ok: true, id });
-    }
-  }
-
-  // --- ADMIN EXPERIENCE ---
-  if (subpath === 'admin/experience') {
-    if (method === 'GET') return NextResponse.json(state.portfolio.experiences);
-    if (method === 'POST') {
-      const body = await req.json();
-      const created = {
-        id: `exp-${Date.now()}`,
-        isVisible: true,
-        sortOrder: state.portfolio.experiences.length,
-        tags: [],
-        ...body,
-      };
-      state.portfolio.experiences.push(created);
-      return NextResponse.json(created, { status: 201 });
-    }
-  }
-  if (subpath === 'admin/experience/reorder' && method === 'PATCH') {
-    const { items } = await req.json();
-    const order = new Map<string, number>(items.map((i: { id: string; sortOrder: number }) => [i.id, i.sortOrder]));
-    state.portfolio.experiences.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    return NextResponse.json({ ok: true });
-  }
-  if (subpath.startsWith('admin/experience/')) {
-    const id = subpath.split('/')[2];
-    if (method === 'DELETE') {
-      state.portfolio.experiences = state.portfolio.experiences.filter((x) => x.id !== id);
-      return NextResponse.json({ ok: true, id });
-    }
-  }
-
-  // --- ADMIN PROJECTS ---
-  if (subpath === 'admin/projects') {
-    if (method === 'GET') return NextResponse.json(state.portfolio.projects);
-    if (method === 'POST') {
-      const body = await req.json();
-      const created = {
-        id: `proj-${Date.now()}`,
-        viewsCount: 0,
-        isFeatured: false,
-        isVisible: true,
-        sortOrder: state.portfolio.projects.length,
-        tags: [],
-        gradient: 'linear-gradient(135deg, #091747 0%, #2563EB 100%)',
-        ...body,
-      };
-      state.portfolio.projects.push(created);
-      return NextResponse.json(created, { status: 201 });
-    }
-  }
-  if (subpath === 'admin/projects/reorder' && method === 'PATCH') {
-    const { items } = await req.json();
-    const order = new Map<string, number>(items.map((i: { id: string; sortOrder: number }) => [i.id, i.sortOrder]));
-    state.portfolio.projects.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    return NextResponse.json({ ok: true });
-  }
-  if (subpath.startsWith('admin/projects/')) {
-    const id = subpath.split('/')[2];
-    if (method === 'PATCH') {
-      const body = await req.json();
-      state.portfolio.projects = state.portfolio.projects.map((x) =>
-        x.id === id ? { ...x, ...body } : x,
-      );
-      return NextResponse.json({ ok: true });
-    }
-    if (method === 'DELETE') {
-      state.portfolio.projects = state.portfolio.projects.filter((x) => x.id !== id);
-      return NextResponse.json({ ok: true, id });
-    }
-  }
-
-  // --- ADMIN SERVICES ---
-  if (subpath === 'admin/services') {
-    if (method === 'GET') return NextResponse.json(state.portfolio.services);
-    if (method === 'POST') {
-      const body = await req.json();
-      const created = {
-        id: `srv-${Date.now()}`,
-        isVisible: true,
-        sortOrder: state.portfolio.services.length,
-        ...body,
-      };
-      state.portfolio.services.push(created);
-      return NextResponse.json(created, { status: 201 });
-    }
-  }
-  if (subpath === 'admin/services/reorder' && method === 'PATCH') {
-    const { items } = await req.json();
-    const order = new Map<string, number>(items.map((i: { id: string; sortOrder: number }) => [i.id, i.sortOrder]));
-    state.portfolio.services.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    return NextResponse.json({ ok: true });
-  }
-  if (subpath.startsWith('admin/services/')) {
-    const id = subpath.split('/')[2];
-    if (method === 'DELETE') {
-      state.portfolio.services = state.portfolio.services.filter((x) => x.id !== id);
-      return NextResponse.json({ ok: true, id });
-    }
-  }
-
-  // --- ADMIN CONTACTS ---
-  if (subpath === 'admin/contacts') {
-    if (method === 'GET') return NextResponse.json(state.portfolio.contacts);
-    if (method === 'POST') {
-      const body = await req.json();
-      const created = {
-        id: `cnt-${Date.now()}`,
-        showInContact: true,
-        showInFooter: true,
-        isVisible: true,
-        sortOrder: state.portfolio.contacts.length,
-        ...body,
-      };
-      state.portfolio.contacts.push(created);
-      return NextResponse.json(created, { status: 201 });
-    }
-  }
-  if (subpath === 'admin/contacts/reorder' && method === 'PATCH') {
-    const { items } = await req.json();
-    const order = new Map<string, number>(items.map((i: { id: string; sortOrder: number }) => [i.id, i.sortOrder]));
-    state.portfolio.contacts.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-    return NextResponse.json({ ok: true });
-  }
-  if (subpath.startsWith('admin/contacts/')) {
-    const id = subpath.split('/')[2];
-    if (method === 'DELETE') {
-      state.portfolio.contacts = state.portfolio.contacts.filter((x) => x.id !== id);
-      return NextResponse.json({ ok: true, id });
-    }
-  }
-
-  // --- ADMIN MESSAGES ---
-  if (subpath === 'admin/messages' && method === 'GET') {
-    return NextResponse.json(state.messages);
-  }
-  if (subpath.startsWith('admin/messages/')) {
-    const parts = subpath.split('/');
-    const id = parts[2];
-    if (parts[3] === 'retry' && method === 'POST') {
-      return NextResponse.json({ id, telegramSent: false, emailSent: false, notificationError: 'Connect Render + Supabase backend for Telegram/Email' });
-    }
-    if (method === 'PATCH') {
-      const { status } = await req.json();
-      state.messages = state.messages.map((m) => (m.id === id ? { ...m, status } : m));
-      return NextResponse.json({ ok: true });
-    }
-    if (method === 'DELETE') {
-      state.messages = state.messages.filter((m) => m.id !== id);
-      return NextResponse.json({ ok: true, id });
-    }
-  }
-
-  // --- ADMIN MEDIA ---
-  if (subpath === 'admin/media') {
-    if (method === 'GET') return NextResponse.json(state.media);
-    if (method === 'POST') {
-      return NextResponse.json(
-        { message: 'Fayl yuklash uchun Render + Supabase Storage ulang (URL orqali rasm qo‘yish hozir ham ishlaydi)' },
-        { status: 400 },
-      );
-    }
-  }
-  if (subpath === 'admin/media/orphans' && method === 'DELETE') {
-    return NextResponse.json({ deletedCount: 0, deletedIds: [] });
-  }
-
-  // --- ADMIN TRANSLATIONS ---
-  if (subpath === 'admin/translations') {
-    if (method === 'GET') {
-      return NextResponse.json(
-        Object.entries(state.portfolio.translations).map(([key, value]) => ({
-          id: key,
-          key,
-          group: key.split('.')[0] || 'general',
-          value,
-        })),
-      );
-    }
-    if (method === 'PUT') {
-      const { items } = await req.json();
-      for (const item of items) {
-        state.portfolio.translations[item.key] = item.value;
+      if (username !== 'admin' || password !== expectedPassword) {
+        return NextResponse.json({ message: 'Login yoki parol noto‘g‘ri' }, { status: 401 });
       }
-      return NextResponse.json(
-        Object.entries(state.portfolio.translations).map(([key, value]) => ({
-          id: key,
-          key,
-          group: key.split('.')[0] || 'general',
-          value,
-        })),
-      );
-    }
-  }
 
-  // --- ADMIN SECTIONS ---
-  if (subpath === 'admin/sections') {
-    if (method === 'GET') return NextResponse.json(state.portfolio.sections);
-    if (method === 'PUT') {
-      const { items } = await req.json();
-      state.portfolio.sections = items.map((s: { key: string; isVisible: boolean; sortOrder: number }, idx: number) => ({
-        id: `sec-${idx}`,
-        ...s,
-      }));
-      return NextResponse.json(state.portfolio.sections);
+      const token = signToken(username);
+      const res = NextResponse.json({
+        user: { id: 'admin-1', username: 'admin', name: 'Mirsaidbek Admin', mustChangePassword: false },
+      });
+      res.cookies.set(COOKIE_NAME, token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 7 * 24 * 60 * 60,
+      });
+      return res;
     }
-  }
 
-  // --- ADMIN THEME ---
-  if (subpath === 'admin/theme') {
-    if (method === 'GET') {
-      return NextResponse.json([
-        { mode: 'light', variables: state.portfolio.themes.light },
-        { mode: 'dark', variables: state.portfolio.themes.dark },
+    if (subpath === 'auth/logout' && method === 'POST') {
+      const res = NextResponse.json({ ok: true });
+      res.cookies.delete(COOKIE_NAME);
+      return res;
+    }
+
+    // --- PROTECTED ROUTES ---
+    const user = verifyToken(req.cookies.get(COOKIE_NAME)?.value);
+    if (!user) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+
+    if (subpath === 'auth/me' && method === 'GET') {
+      return NextResponse.json({
+        id: user.sub,
+        username: user.username,
+        name: 'Mirsaidbek Admin',
+        mustChangePassword: false,
+      });
+    }
+
+    // --- ANALYTICS SUMMARY ---
+    if (subpath === 'admin/analytics/summary' && method === 'GET') {
+      const [daily, unread, projects, recentMessages] = await Promise.all([
+        sbRest<Array<{ date: string; pageViews: number; projectClicks: number; cvDownloads: number }>>('DailyStats', {
+          query: 'order=date.desc&limit=30',
+        }),
+        sbRest<Array<{ id: string }>>('Message', { query: 'status=eq.NEW&select=id' }),
+        sbRest<Array<{ id: string }>>('Project', { query: 'select=id' }),
+        sbRest<MessageDto[]>('Message', { query: 'order=createdAt.desc&limit=5' }),
       ]);
+      const totals = (daily || []).reduce(
+        (acc, d) => ({
+          totalViews: acc.totalViews + d.pageViews,
+          totalProjectClicks: acc.totalProjectClicks + d.projectClicks,
+          totalCvDownloads: acc.totalCvDownloads + d.cvDownloads,
+        }),
+        { totalViews: 0, totalProjectClicks: 0, totalCvDownloads: 0 },
+      );
+      return NextResponse.json({
+        ...totals,
+        unreadMessages: unread?.length || 0,
+        totalProjects: projects?.length || 0,
+        daily: (daily || []).reverse(),
+        recentMessages: recentMessages || [],
+      });
     }
-    if (method === 'PUT') {
-      const { mode, variables } = await req.json();
-      if (mode === 'light' || mode === 'dark') {
-        state.portfolio.themes[mode as 'light' | 'dark'] = variables;
+
+    // --- PROFILE ---
+    if (subpath === 'admin/profile') {
+      if (method === 'GET') {
+        const rows = await sbRest<ProfileDto[]>('Profile', { query: 'id=eq.main&limit=1' });
+        return NextResponse.json(rows[0] || null);
       }
-      return NextResponse.json({ mode, variables });
+      if (method === 'PUT') {
+        const body = await req.json();
+        const { id: _id, ...rest } = body;
+        const rows = await sbRest<ProfileDto[]>('Profile', {
+          method: 'PATCH',
+          query: 'id=eq.main',
+          prefer: 'return=representation',
+          body: { ...rest, updatedAt: now },
+        });
+        revalidateAllPublic();
+        return NextResponse.json(rows[0]);
+      }
     }
-  }
-  if (subpath === 'admin/theme/reset' && method === 'POST') {
-    state.portfolio.themes = { light: { ...DEFAULT_LIGHT_THEME }, dark: { ...DEFAULT_DARK_THEME } };
-    return NextResponse.json([
-      { mode: 'light', variables: state.portfolio.themes.light },
-      { mode: 'dark', variables: state.portfolio.themes.dark },
-    ]);
-  }
 
-  // --- ADMIN SETTINGS ---
-  if (subpath === 'admin/settings') {
-    const emptyIntegrations = {
-      TELEGRAM_BOT_TOKEN: { isConfigured: false, masked: null },
-      TELEGRAM_CHAT_ID: { isConfigured: false, masked: null },
-      SMTP_HOST: { isConfigured: false, masked: null },
-      SMTP_PORT: { isConfigured: false, masked: null },
-      SMTP_USER: { isConfigured: false, masked: null },
-      SMTP_PASS: { isConfigured: false, masked: null },
-      NOTIFICATION_EMAIL: { isConfigured: false, masked: null },
+    // --- GENERIC CRUD TABLES ---
+    const crudMap: Record<string, string> = {
+      technologies: 'Technology',
+      experience: 'Experience',
+      projects: 'Project',
+      services: 'Service',
+      contacts: 'ContactChannel',
     };
-    if (method === 'GET') {
-      return NextResponse.json({ settings: state.portfolio.settings, integrations: emptyIntegrations });
-    }
-    if (method === 'PUT') {
-      const body = await req.json();
-      state.portfolio.settings = {
-        ...state.portfolio.settings,
-        ...(body.seoTitle ? { seoTitle: body.seoTitle } : {}),
-        ...(body.seoDescription ? { seoDescription: body.seoDescription } : {}),
-        ...(body.ogImageUrl !== undefined ? { ogImageUrl: body.ogImageUrl } : {}),
-        ...(body.faviconUrl !== undefined ? { faviconUrl: body.faviconUrl } : {}),
-        ...(body.footerYear ? { footerYear: body.footerYear } : {}),
-        ...(body.techSliderSpeed ? { techSliderSpeed: body.techSliderSpeed } : {}),
-      };
-      return NextResponse.json({ settings: state.portfolio.settings, integrations: emptyIntegrations });
-    }
-  }
-  if (subpath === 'admin/settings/test-notification' && method === 'POST') {
-    return NextResponse.json({
-      telegramSent: false,
-      emailSent: false,
-      notificationError: 'Telegram/Email uchun Render + Supabase backend ulang',
-    });
-  }
 
-  return NextResponse.json({ message: 'Not found' }, { status: 404 });
+    const segs = subpath.split('/');
+    if (segs[0] === 'admin' && crudMap[segs[1]]) {
+      const table = crudMap[segs[1]];
+      if (segs.length === 2) {
+        if (method === 'GET') {
+          return NextResponse.json(await sbRest(table, { query: 'order=sortOrder.asc' }));
+        }
+        if (method === 'POST') {
+          const body = await req.json();
+          const existing = await sbRest<Array<{ id: string }>>(table, { query: 'select=id' });
+          const created = await sbRest<unknown[]>(table, {
+            method: 'POST',
+            prefer: 'return=representation',
+            body: {
+              id: crypto.randomUUID(),
+              isVisible: true,
+              sortOrder: existing?.length || 0,
+              ...body,
+              createdAt: now,
+              updatedAt: now,
+            },
+          });
+          revalidateAllPublic();
+          return NextResponse.json(created[0], { status: 201 });
+        }
+      }
+      if (segs[2] === 'reorder' && method === 'PATCH') {
+        const { items } = await req.json();
+        await Promise.all(
+          items.map((item: { id: string; sortOrder: number }) =>
+            sbRest(table, {
+              method: 'PATCH',
+              query: `id=eq.${encodeURIComponent(item.id)}`,
+              body: { sortOrder: item.sortOrder, updatedAt: now },
+            }),
+          ),
+        );
+        revalidateAllPublic();
+        return NextResponse.json({ ok: true });
+      }
+      if (segs[2]) {
+        const id = encodeURIComponent(segs[2]);
+        if (method === 'PATCH') {
+          const body = await req.json();
+          const updated = await sbRest<unknown[]>(table, {
+            method: 'PATCH',
+            query: `id=eq.${id}`,
+            prefer: 'return=representation',
+            body: { ...body, updatedAt: now },
+          });
+          revalidateAllPublic();
+          return NextResponse.json(updated[0] || { ok: true });
+        }
+        if (method === 'DELETE') {
+          await sbRest(table, { method: 'DELETE', query: `id=eq.${id}` });
+          revalidateAllPublic();
+          return NextResponse.json({ ok: true, id: segs[2] });
+        }
+      }
+    }
+
+    // --- MESSAGES ---
+    if (subpath === 'admin/messages' && method === 'GET') {
+      const status = req.nextUrl.searchParams.get('status');
+      const query = status ? `status=eq.${encodeURIComponent(status)}&order=createdAt.desc` : 'order=createdAt.desc';
+      return NextResponse.json(await sbRest<MessageDto[]>('Message', { query }));
+    }
+    if (subpath.startsWith('admin/messages/')) {
+      const id = encodeURIComponent(segs[2]);
+      if (method === 'PATCH') {
+        const { status } = await req.json();
+        await sbRest('Message', { method: 'PATCH', query: `id=eq.${id}`, body: { status, updatedAt: now } });
+        return NextResponse.json({ ok: true });
+      }
+      if (method === 'DELETE') {
+        await sbRest('Message', { method: 'DELETE', query: `id=eq.${id}` });
+        return NextResponse.json({ ok: true, id: segs[2] });
+      }
+    }
+
+    // --- MEDIA (SUPABASE STORAGE) ---
+    if (subpath === 'admin/media') {
+      if (method === 'GET') {
+        return NextResponse.json(await sbRest<MediaAssetDto[]>('MediaAsset', { query: 'order=createdAt.desc' }));
+      }
+      if (method === 'POST') {
+        const form = await req.formData();
+        const file = form.get('file') as File | null;
+        if (!file) return NextResponse.json({ message: 'File is required' }, { status: 400 });
+        const ext = file.name.split('.').pop()?.toLowerCase() || 'bin';
+        const storagePath = `uploads/${Date.now()}-${crypto.randomBytes(5).toString('hex')}.${ext}`;
+        const buf = await file.arrayBuffer();
+        const publicUrl = await sbStorageUpload(storagePath, buf, file.type || 'application/octet-stream');
+        const created = await sbRest<MediaAssetDto[]>('MediaAsset', {
+          method: 'POST',
+          prefer: 'return=representation',
+          body: {
+            id: crypto.randomUUID(),
+            fileName: file.name,
+            storagePath,
+            url: publicUrl,
+            mimeType: file.type || 'application/octet-stream',
+            sizeBytes: file.size,
+            createdAt: now,
+          },
+        });
+        return NextResponse.json(created[0], { status: 201 });
+      }
+    }
+    if (subpath === 'admin/media/orphans' && method === 'DELETE') {
+      const [assets, profiles, projects, exps] = await Promise.all([
+        sbRest<MediaAssetDto[]>('MediaAsset'),
+        sbRest<ProfileDto[]>('Profile', { query: 'select=logoUrl,portraitUrl,cvUrl' }),
+        sbRest<ProjectDto[]>('Project', { query: 'select=imageUrl' }),
+        sbRest<ExperienceDto[]>('Experience', { query: 'select=companyLogoUrl' }),
+      ]);
+      const used = new Set<string>();
+      for (const p of profiles || []) {
+        if (p.logoUrl) used.add(p.logoUrl);
+        if (p.portraitUrl) used.add(p.portraitUrl);
+        if (p.cvUrl) used.add(p.cvUrl);
+      }
+      for (const p of projects || []) if (p.imageUrl) used.add(p.imageUrl);
+      for (const e of exps || []) if (e.companyLogoUrl) used.add(e.companyLogoUrl);
+
+      const orphans = (assets || []).filter((a) => !used.has(a.url));
+      if (orphans.length) {
+        await sbStorageDelete(orphans.map((o) => o.storagePath));
+        for (const o of orphans) {
+          await sbRest('MediaAsset', { method: 'DELETE', query: `id=eq.${encodeURIComponent(o.id)}` });
+        }
+      }
+      return NextResponse.json({ deletedCount: orphans.length, deletedIds: orphans.map((o) => o.id) });
+    }
+    if (subpath.startsWith('admin/media/') && method === 'DELETE') {
+      const id = encodeURIComponent(segs[2]);
+      const rows = await sbRest<MediaAssetDto[]>('MediaAsset', { query: `id=eq.${id}&limit=1` });
+      if (rows?.[0]) {
+        await sbStorageDelete([rows[0].storagePath]);
+        await sbRest('MediaAsset', { method: 'DELETE', query: `id=eq.${id}` });
+      }
+      return NextResponse.json({ ok: true, id: segs[2] });
+    }
+
+    // --- TRANSLATIONS ---
+    if (subpath === 'admin/translations') {
+      if (method === 'GET') {
+        return NextResponse.json(await sbRest('UiTranslation', { query: 'order=group.asc,key.asc' }));
+      }
+      if (method === 'PUT') {
+        const { items } = await req.json();
+        await Promise.all(
+          items.map((item: { key: string; group?: string; value: unknown }) =>
+            sbRest('UiTranslation', {
+              method: 'PATCH',
+              query: `key=eq.${encodeURIComponent(item.key)}`,
+              body: { value: item.value, updatedAt: now },
+            }),
+          ),
+        );
+        revalidateAllPublic();
+        return NextResponse.json(await sbRest('UiTranslation', { query: 'order=group.asc,key.asc' }));
+      }
+    }
+
+    // --- SECTIONS ---
+    if (subpath === 'admin/sections') {
+      if (method === 'GET') {
+        return NextResponse.json(await sbRest<SectionConfigDto[]>('SectionConfig', { query: 'order=sortOrder.asc' }));
+      }
+      if (method === 'PUT') {
+        const { items } = await req.json();
+        await Promise.all(
+          items.map((s: { key: string; isVisible: boolean; sortOrder: number }) =>
+            sbRest('SectionConfig', {
+              method: 'PATCH',
+              query: `key=eq.${encodeURIComponent(s.key)}`,
+              body: { isVisible: s.isVisible, sortOrder: s.sortOrder, updatedAt: now },
+            }),
+          ),
+        );
+        revalidateAllPublic();
+        return NextResponse.json(await sbRest<SectionConfigDto[]>('SectionConfig', { query: 'order=sortOrder.asc' }));
+      }
+    }
+
+    // --- THEME ---
+    if (subpath === 'admin/theme') {
+      if (method === 'GET') return NextResponse.json(await sbRest('ThemeConfig'));
+      if (method === 'PUT') {
+        const { mode, variables } = await req.json();
+        await sbRest('ThemeConfig', {
+          method: 'PATCH',
+          query: `mode=eq.${encodeURIComponent(mode)}`,
+          body: { variables, updatedAt: now },
+        });
+        revalidateAllPublic();
+        return NextResponse.json({ mode, variables });
+      }
+    }
+    if (subpath === 'admin/theme/reset' && method === 'POST') {
+      await Promise.all([
+        sbRest('ThemeConfig', { method: 'PATCH', query: 'mode=eq.light', body: { variables: DEFAULT_LIGHT_THEME, updatedAt: now } }),
+        sbRest('ThemeConfig', { method: 'PATCH', query: 'mode=eq.dark', body: { variables: DEFAULT_DARK_THEME, updatedAt: now } }),
+      ]);
+      revalidateAllPublic();
+      return NextResponse.json(await sbRest('ThemeConfig'));
+    }
+
+    // --- SETTINGS ---
+    if (subpath === 'admin/settings') {
+      const emptyIntegrations = {
+        TELEGRAM_BOT_TOKEN: { isConfigured: false, masked: null },
+        TELEGRAM_CHAT_ID: { isConfigured: false, masked: null },
+        SMTP_HOST: { isConfigured: false, masked: null },
+        SMTP_PORT: { isConfigured: false, masked: null },
+        SMTP_USER: { isConfigured: false, masked: null },
+        SMTP_PASS: { isConfigured: false, masked: null },
+        NOTIFICATION_EMAIL: { isConfigured: false, masked: null },
+      };
+      if (method === 'GET') {
+        const rows = await sbRest<unknown[]>('SiteSettings', { query: 'id=eq.main&limit=1' });
+        return NextResponse.json({ settings: rows[0], integrations: emptyIntegrations });
+      }
+      if (method === 'PUT') {
+        const body = await req.json();
+        const rows = await sbRest<unknown[]>('SiteSettings', {
+          method: 'PATCH',
+          query: 'id=eq.main',
+          prefer: 'return=representation',
+          body: {
+            ...(body.seoTitle ? { seoTitle: body.seoTitle } : {}),
+            ...(body.seoDescription ? { seoDescription: body.seoDescription } : {}),
+            ...(body.ogImageUrl !== undefined ? { ogImageUrl: body.ogImageUrl } : {}),
+            ...(body.faviconUrl !== undefined ? { faviconUrl: body.faviconUrl } : {}),
+            ...(body.footerYear ? { footerYear: body.footerYear } : {}),
+            ...(body.techSliderSpeed ? { techSliderSpeed: body.techSliderSpeed } : {}),
+            updatedAt: now,
+          },
+        });
+        revalidateAllPublic();
+        return NextResponse.json({ settings: rows[0], integrations: emptyIntegrations });
+      }
+    }
+
+    return NextResponse.json({ message: 'Not found' }, { status: 404 });
+  } catch (err) {
+    return NextResponse.json(
+      { message: (err as Error).message || 'Internal error' },
+      { status: 500 },
+    );
+  }
 }
 
 export const GET = handleRequest;
