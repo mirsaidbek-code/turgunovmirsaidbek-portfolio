@@ -33,18 +33,18 @@ export const SITE_THEME_KEYS = [
 ] as const;
 
 export const DEFAULT_LIGHT_THEME: SiteThemeVariables = {
-  '--site-bg-primary': '#FAFBFF',
-  '--site-bg-secondary': '#F1F5FD',
+  '--site-bg-primary': '#F4F6FB',
+  '--site-bg-secondary': '#EAEEF7',
   '--site-bg-card': '#FFFFFF',
-  '--site-bg-card-hover': '#EEF3FF',
-  '--site-text-primary': '#0B1226',
+  '--site-bg-card-hover': '#F8FAFF',
+  '--site-text-primary': '#0F172A',
   '--site-text-secondary': '#475569',
   '--site-text-muted': '#64748B',
-  '--site-accent-primary': '#2563EB',
-  '--site-accent-secondary': '#0EA5E9',
-  '--site-accent-glow': '#60A5FA',
+  '--site-accent-primary': '#1D4ED8',
+  '--site-accent-secondary': '#4F46E5',
+  '--site-accent-glow': '#3B82F6',
   '--site-on-accent': '#FFFFFF',
-  '--site-border-default': '#DCE4F5',
+  '--site-border-default': '#CBD5E1',
   '--site-border-hover': '#2563EB',
 };
 

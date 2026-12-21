@@ -7,18 +7,18 @@
  */
 :root,
 [data-site-theme="light"] {
-  --site-bg-primary: #FAFBFF;
-  --site-bg-secondary: #F1F5FD;
+  --site-bg-primary: #F4F6FB;
+  --site-bg-secondary: #EAEEF7;
   --site-bg-card: #FFFFFF;
-  --site-bg-card-hover: #EEF3FF;
-  --site-text-primary: #0B1226;
+  --site-bg-card-hover: #F8FAFF;
+  --site-text-primary: #0F172A;
   --site-text-secondary: #475569;
   --site-text-muted: #64748B;
-  --site-accent-primary: #2563EB;
-  --site-accent-secondary: #0EA5E9;
-  --site-accent-glow: #60A5FA;
+  --site-accent-primary: #1D4ED8;
+  --site-accent-secondary: #4F46E5;
+  --site-accent-glow: #3B82F6;
   --site-on-accent: #FFFFFF;
-  --site-border-default: #DCE4F5;
+  --site-border-default: #CBD5E1;
   --site-border-hover: #2563EB;
 }
 
@@ -278,6 +278,25 @@ html {
 .reveal-card:hover {
   border-color: var(--site-border-hover) !important;
   box-shadow: 0 18px 40px -15px rgba(79, 124, 255, 0.28);
+}
+
+/* Light Mode Polish: crisp card elevation, softer ambient orbs, cleaner header */
+[data-site-theme="light"] .reveal-card {
+  box-shadow:
+    0 4px 18px -6px rgba(15, 23, 42, 0.08),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+}
+[data-site-theme="light"] .reveal-card:hover {
+  box-shadow:
+    0 18px 34px -14px rgba(29, 78, 216, 0.2),
+    0 4px 10px -2px rgba(15, 23, 42, 0.06);
+}
+[data-site-theme="light"] .animate-orb,
+[data-site-theme="light"] .animate-orb-delayed {
+  opacity: 0.07 !important;
+}
+[data-site-theme="light"] header {
+  box-shadow: 0 1px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
 /* Reduced motion accessibility */
