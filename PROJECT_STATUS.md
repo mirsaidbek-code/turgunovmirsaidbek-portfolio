@@ -85,7 +85,7 @@
 ### 7-bosqich: Production Deploy (0$ Free Tier) va Ishga Tushirish
 - [x] **7.1.** Supabase (`mirsaidbek-portfolio`, `eu-central-1`, `portfolio-media` public bucket) + `db:push` + `db:seed` bajarildi
 - [ ] **7.2.** Render’da `apps/api` deploy va env o‘zgaruvchilarni kiritish
-- [x] **7.3.** Vercel’da `apps/web` deploy (`https://turgunovmirsaidbek-portfolio-nine.vercel.app`) — Render tayyor bo‘lgach `API_INTERNAL_URL` ulanadi
+- [x] **7.3.** Vercel’da `apps/web` deploy (`https://mirsaidbek-portfolio.vercel.app`) + Supabase PostgreSQL & Storage to‘liq ulandi
 - [ ] **7.4.** Tashqi Cron ping sozlash (har 10–14 daqiqada `GET /api/v1/health` — Render + Supabase uchun)
 - [x] **7.5.** Jonli tekshiruv: Admin panelda `+998 97 674 11 14` kiritildi va Public saytda (`/uz`) real saqlanishi tasdiqlandi!
 
