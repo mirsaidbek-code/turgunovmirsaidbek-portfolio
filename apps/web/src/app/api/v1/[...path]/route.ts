@@ -20,6 +20,103 @@ import { isSupabaseConfigured, sbRest, sbStorageDelete, sbStorageUpload } from '
 const TOKEN_SECRET = process.env.JWT_SECRET || 'portfolio-vercel-session-secret-key';
 const COOKIE_NAME = 'access_token';
 
+function getEncryptionKey(): Buffer {
+  const raw =
+    process.env.ENCRYPTION_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    'portfolio-fallback-aes-key';
+  return /^[0-9a-fA-F]{64}$/.test(raw)
+    ? Buffer.from(raw, 'hex')
+    : crypto.createHash('sha256').update(raw).digest();
+}
+
+function encryptSecret(plain: string): string {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getEncryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `${iv.toString('base64')}:${tag.toString('base64')}:${encrypted.toString('base64')}`;
+}
+
+function decryptSecret(payload: string): string | null {
+  try {
+    const [ivB64, tagB64, dataB64] = payload.split(':');
+    if (!ivB64 || !tagB64 || !dataB64) return null;
+    const decipher = crypto.createDecipheriv(
+      'aes-256-gcm',
+      getEncryptionKey(),
+      Buffer.from(ivB64, 'base64'),
+    );
+    decipher.setAuthTag(Buffer.from(tagB64, 'base64'));
+    return Buffer.concat([
+      decipher.update(Buffer.from(dataB64, 'base64')),
+      decipher.final(),
+    ]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+function maskSecret(val: string | null): string | null {
+  if (!val) return null;
+  return val.length <= 4 ? '****' : `***${val.slice(-4)}`;
+}
+
+function escapeHtml(str: string): string {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+async function getSecretValue(key: string): Promise<string | null> {
+  const rows = await sbRest<Array<{ encryptedValue: string }>>('IntegrationSecret', {
+    query: `key=eq.${encodeURIComponent(key)}&limit=1`,
+  }).catch(() => []);
+  if (rows?.[0]?.encryptedValue) {
+    return decryptSecret(rows[0].encryptedValue);
+  }
+  return process.env[key] || null;
+}
+
+async function sendTelegramNotification(payload: {
+  name: string;
+  contact: string;
+  subject?: string | null;
+  body: string;
+}): Promise<{ ok: boolean; error: string | null }> {
+  const [token, chatId] = await Promise.all([
+    getSecretValue('TELEGRAM_BOT_TOKEN'),
+    getSecretValue('TELEGRAM_CHAT_ID'),
+  ]);
+  if (!token || !chatId) {
+    return { ok: false, error: 'Telegram Bot Token yoki Chat ID kiritilmagan' };
+  }
+
+  const text = [
+    '📩 <b>Yangi Portfolio Murojaati</b>',
+    '',
+    `👤 <b>Ism:</b> ${escapeHtml(payload.name)}`,
+    `📞 <b>Aloqa:</b> ${escapeHtml(payload.contact)}`,
+    payload.subject ? `📌 <b>Mavzu:</b> ${escapeHtml(payload.subject)}` : '',
+    `💬 <b>Xabar:</b>\n${escapeHtml(payload.body)}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      return { ok: false, error: `Telegram API (${res.status}): ${errText.slice(0, 140)}` };
+    }
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message || 'Telegram ulanish xatosi' };
+  }
+}
+
 function revalidateAllPublic() {
   try {
     revalidateTag('portfolio');
@@ -175,15 +272,18 @@ async function handleRequest(
     if (subpath === 'public/messages' && method === 'POST') {
       const body = await req.json().catch(() => ({}));
       if (body.website) return NextResponse.json({ message: 'Spam detected' }, { status: 400 });
+      const msgPayload = {
+        name: String(body.name || '').trim(),
+        contact: String(body.contact || '').trim(),
+        subject: body.subject ? String(body.subject).trim() : null,
+        body: String(body.body || '').trim(),
+      };
       const created = await sbRest<MessageDto[]>('Message', {
         method: 'POST',
         prefer: 'return=representation',
         body: {
           id: crypto.randomUUID(),
-          name: String(body.name || '').trim(),
-          contact: String(body.contact || '').trim(),
-          subject: body.subject ? String(body.subject).trim() : null,
-          body: String(body.body || '').trim(),
+          ...msgPayload,
           status: 'NEW',
           telegramSent: false,
           emailSent: false,
@@ -191,7 +291,20 @@ async function handleRequest(
           updatedAt: now,
         },
       });
-      return NextResponse.json(created[0], { status: 201 });
+      const tg = await sendTelegramNotification(msgPayload);
+      await sbRest('Message', {
+        method: 'PATCH',
+        query: `id=eq.${encodeURIComponent(created[0].id)}`,
+        body: {
+          telegramSent: tg.ok,
+          notificationError: tg.error,
+          updatedAt: new Date().toISOString(),
+        },
+      }).catch(() => null);
+      return NextResponse.json(
+        { ...created[0], telegramSent: tg.ok, notificationError: tg.error },
+        { status: 201 },
+      );
     }
 
     // --- AUTH ---
@@ -363,6 +476,22 @@ async function handleRequest(
     }
     if (subpath.startsWith('admin/messages/')) {
       const id = encodeURIComponent(segs[2]);
+      if (segs[3] === 'retry' && method === 'POST') {
+        const rows = await sbRest<MessageDto[]>('Message', { query: `id=eq.${id}&limit=1` });
+        if (!rows?.[0]) return NextResponse.json({ message: 'Not found' }, { status: 404 });
+        const tg = await sendTelegramNotification(rows[0]);
+        await sbRest('Message', {
+          method: 'PATCH',
+          query: `id=eq.${id}`,
+          body: { telegramSent: tg.ok, notificationError: tg.error, updatedAt: now },
+        });
+        return NextResponse.json({
+          id: segs[2],
+          telegramSent: tg.ok,
+          emailSent: false,
+          notificationError: tg.error,
+        });
+      }
       if (method === 'PATCH') {
         const { status } = await req.json();
         await sbRest('Message', { method: 'PATCH', query: `id=eq.${id}`, body: { status, updatedAt: now } });
@@ -503,20 +632,52 @@ async function handleRequest(
       return NextResponse.json(await sbRest('ThemeConfig'));
     }
 
-    // --- SETTINGS ---
+    // --- SETTINGS + ENCRYPTED TELEGRAM/EMAIL SECRETS ---
+    if (subpath === 'admin/settings/test-notification' && method === 'POST') {
+      const tg = await sendTelegramNotification({
+        name: 'Admin Panel Test',
+        contact: 'mirsaidbek-portfolio.vercel.app',
+        subject: 'Telegram Bot Test',
+        body: 'Tabriklaymiz! Portfolio saytingiz Telegram botga muvaffaqiyatli ulandi.',
+      });
+      return NextResponse.json({
+        telegramSent: tg.ok,
+        emailSent: false,
+        notificationError: tg.error,
+      });
+    }
     if (subpath === 'admin/settings') {
-      const emptyIntegrations = {
-        TELEGRAM_BOT_TOKEN: { isConfigured: false, masked: null },
-        TELEGRAM_CHAT_ID: { isConfigured: false, masked: null },
-        SMTP_HOST: { isConfigured: false, masked: null },
-        SMTP_PORT: { isConfigured: false, masked: null },
-        SMTP_USER: { isConfigured: false, masked: null },
-        SMTP_PASS: { isConfigured: false, masked: null },
-        NOTIFICATION_EMAIL: { isConfigured: false, masked: null },
+      const secretKeys = [
+        'TELEGRAM_BOT_TOKEN',
+        'TELEGRAM_CHAT_ID',
+        'SMTP_HOST',
+        'SMTP_PORT',
+        'SMTP_USER',
+        'SMTP_PASS',
+        'NOTIFICATION_EMAIL',
+      ] as const;
+
+      const buildIntegrations = async () => {
+        const secretRows = await sbRest<Array<{ key: string; encryptedValue: string }>>(
+          'IntegrationSecret',
+        ).catch(() => []);
+        const map = new Map((secretRows || []).map((r) => [r.key, r.encryptedValue]));
+        const out: Record<string, { isConfigured: boolean; masked: string | null }> = {};
+        for (const k of secretKeys) {
+          const enc = map.get(k);
+          out[k] = enc
+            ? { isConfigured: true, masked: maskSecret(decryptSecret(enc)) }
+            : { isConfigured: false, masked: null };
+        }
+        return out;
       };
+
       if (method === 'GET') {
-        const rows = await sbRest<unknown[]>('SiteSettings', { query: 'id=eq.main&limit=1' });
-        return NextResponse.json({ settings: rows[0], integrations: emptyIntegrations });
+        const [rows, integrations] = await Promise.all([
+          sbRest<unknown[]>('SiteSettings', { query: 'id=eq.main&limit=1' }),
+          buildIntegrations(),
+        ]);
+        return NextResponse.json({ settings: rows[0], integrations });
       }
       if (method === 'PUT') {
         const body = await req.json();
@@ -534,8 +695,40 @@ async function handleRequest(
             updatedAt: now,
           },
         });
+
+        const secretPairs: Array<[string, unknown]> = [
+          ['TELEGRAM_BOT_TOKEN', body.telegramBotToken],
+          ['TELEGRAM_CHAT_ID', body.telegramChatId],
+          ['SMTP_HOST', body.smtpHost],
+          ['SMTP_PORT', body.smtpPort],
+          ['SMTP_USER', body.smtpUser],
+          ['SMTP_PASS', body.smtpPass],
+          ['NOTIFICATION_EMAIL', body.notificationEmail],
+        ];
+        for (const [key, val] of secretPairs) {
+          if (typeof val === 'string' && val.trim().length > 0) {
+            const encryptedValue = encryptSecret(val.trim());
+            const exists = await sbRest<Array<{ id: string }>>('IntegrationSecret', {
+              query: `key=eq.${encodeURIComponent(key)}&select=id&limit=1`,
+            }).catch(() => []);
+            if (exists?.[0]) {
+              await sbRest('IntegrationSecret', {
+                method: 'PATCH',
+                query: `id=eq.${encodeURIComponent(exists[0].id)}`,
+                body: { encryptedValue, updatedAt: now },
+              });
+            } else {
+              await sbRest('IntegrationSecret', {
+                method: 'POST',
+                body: { id: crypto.randomUUID(), key, encryptedValue, updatedAt: now },
+              });
+            }
+          }
+        }
+
         revalidateAllPublic();
-        return NextResponse.json({ settings: rows[0], integrations: emptyIntegrations });
+        const integrations = await buildIntegrations();
+        return NextResponse.json({ settings: rows[0], integrations });
       }
     }
 
