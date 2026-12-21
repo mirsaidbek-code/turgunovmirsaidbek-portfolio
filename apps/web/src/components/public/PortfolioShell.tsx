@@ -216,7 +216,7 @@ export function PortfolioShell({
                 className="absolute top-0 left-0 w-[400px] h-[400px] rounded-full blur-3xl opacity-0 transition-opacity duration-300"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(79,124,255,0.22) 0%, rgba(56,189,248,0.08) 45%, transparent 70%)',
+                    'radial-gradient(circle, rgba(16,185,129,0.22) 0%, rgba(45,212,191,0.08) 45%, transparent 70%)',
                 }}
               />
             </div>

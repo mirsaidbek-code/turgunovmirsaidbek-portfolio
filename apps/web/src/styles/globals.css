@@ -7,35 +7,35 @@
  */
 :root,
 [data-site-theme="light"] {
-  --site-bg-primary: #F4F6FB;
-  --site-bg-secondary: #EAEEF7;
+  --site-bg-primary: #F4F7F5;
+  --site-bg-secondary: #E9F0EC;
   --site-bg-card: #FFFFFF;
-  --site-bg-card-hover: #F8FAFF;
-  --site-text-primary: #0F172A;
-  --site-text-secondary: #475569;
-  --site-text-muted: #64748B;
-  --site-accent-primary: #1D4ED8;
-  --site-accent-secondary: #4F46E5;
-  --site-accent-glow: #3B82F6;
+  --site-bg-card-hover: #F8FBF9;
+  --site-text-primary: #0B1713;
+  --site-text-secondary: #42564E;
+  --site-text-muted: #667B72;
+  --site-accent-primary: #047857;
+  --site-accent-secondary: #0F766E;
+  --site-accent-glow: #10B981;
   --site-on-accent: #FFFFFF;
-  --site-border-default: #CBD5E1;
-  --site-border-hover: #2563EB;
+  --site-border-default: #CBD8D2;
+  --site-border-hover: #047857;
 }
 
 [data-site-theme="dark"] {
-  --site-bg-primary: #060B18;
-  --site-bg-secondary: #0C1428;
-  --site-bg-card: #111C38;
-  --site-bg-card-hover: #172549;
-  --site-text-primary: #F1F5FF;
-  --site-text-secondary: #A5B4D4;
-  --site-text-muted: #6E82AD;
-  --site-accent-primary: #4F7CFF;
-  --site-accent-secondary: #38BDF8;
-  --site-accent-glow: #60A5FA;
-  --site-on-accent: #FFFFFF;
-  --site-border-default: #1E2E54;
-  --site-border-hover: #4F7CFF;
+  --site-bg-primary: #070B0A;
+  --site-bg-secondary: #0C1311;
+  --site-bg-card: #111B18;
+  --site-bg-card-hover: #162420;
+  --site-text-primary: #F2FBF7;
+  --site-text-secondary: #9DB4AB;
+  --site-text-muted: #698077;
+  --site-accent-primary: #10B981;
+  --site-accent-secondary: #2DD4BF;
+  --site-accent-glow: #34D399;
+  --site-on-accent: #03150E;
+  --site-border-default: #1E302A;
+  --site-border-hover: #10B981;
 }
 
 /* Isolated Admin Panel Tokens */
@@ -277,19 +277,19 @@ html {
 }
 .reveal-card:hover {
   border-color: var(--site-border-hover) !important;
-  box-shadow: 0 18px 40px -15px rgba(79, 124, 255, 0.28);
+  box-shadow: 0 18px 40px -15px rgba(16, 185, 129, 0.28);
 }
 
 /* Light Mode Polish: crisp card elevation, softer ambient orbs, cleaner header */
 [data-site-theme="light"] .reveal-card {
   box-shadow:
-    0 4px 18px -6px rgba(15, 23, 42, 0.08),
-    0 1px 3px rgba(15, 23, 42, 0.04);
+    0 4px 18px -6px rgba(11, 23, 19, 0.08),
+    0 1px 3px rgba(11, 23, 19, 0.04);
 }
 [data-site-theme="light"] .reveal-card:hover {
   box-shadow:
-    0 18px 34px -14px rgba(29, 78, 216, 0.2),
-    0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    0 18px 34px -14px rgba(4, 120, 87, 0.2),
+    0 4px 10px -2px rgba(11, 23, 19, 0.06);
 }
 [data-site-theme="light"] .animate-orb,
 [data-site-theme="light"] .animate-orb-delayed {
